@@ -1,0 +1,20 @@
+# 本地旧版备份（保留在本机，不入库）
+_backup/
+
+# 系统与资源管理器临时文件
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# 编辑器配置与临时文件
+.vscode/
+.idea/
+*.bak
+*.tmp
+*.swp
+*.log
+
+# 打包与依赖（当前为纯静态原型，预留）
+*.zip
+node_modules/
+dist/

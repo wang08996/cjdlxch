@@ -55,9 +55,27 @@
   .p-trade { font-size:11px; color:#66707c; margin-left:auto; }
   .p-sub { font-size:12px; color:#98a2b3; margin-top:6px; }
   .p-sub b { color:#66707c; font-weight:500; }
-  .p-ops { display:flex; justify-content:flex-end; margin-top:9px; }
+  .wage-num { color:#dc2626; font-weight:600; }
+  .p-ops { display:flex; justify-content:flex-end; gap:10px; margin-top:9px; }
   .p-edit { font-size:12px; color:#2b7cff; border:1px solid #d3e0ff; background:#f6faff; border-radius:14px; padding:5px 16px; cursor:pointer; }
   .p-edit:active { background:#eef4ff; }
+  .p-price { font-size:12px; color:#7c3aed; border:1px solid #e9d8ff; background:#faf5ff; border-radius:14px; padding:5px 16px; cursor:pointer; }
+  .p-price:active { background:#f3e8ff; }
+  .price-info { display:flex; align-items:baseline; gap:8px; font-size:14px; padding:12px 0 4px; }
+  .price-info .pi-name { font-weight:700; color:#222; }
+  .price-info .pi-trade { color:#66707c; font-size:13px; }
+  .price-info .pi-wage { margin-left:auto; color:#dc2626; font-weight:700; font-size:14px; }
+  .wage-line { display:flex; align-items:center; gap:8px; flex:1; min-width:0; }
+  .wage-line .f-in { flex:1; }
+  .wage-line .unit { font-size:13px; color:#98a2b3; flex:none; }
+  .log-sec { margin-top:16px; }
+  .log-item { padding:10px 0; border-bottom:1px solid #f4f5f7; }
+  .log-top { display:flex; justify-content:space-between; font-size:12px; color:#98a2b3; }
+  .log-val { font-size:13px; color:#222; margin-top:4px; }
+  .log-val .arrow { color:#98a2b3; margin:0 6px; }
+  .log-val .old { color:#98a2b3; }
+  .log-val .now { color:#dc2626; font-weight:600; }
+  .log-note { font-size:12px; color:#66707c; margin-top:3px; }
   .v-row { display:flex; gap:10px; padding:11px 0; border-bottom:1px solid #f4f5f7; }
   .v-row .k { flex:none; width:80px; font-size:13px; color:#98a2b3; }
   .v-row .v { flex:1; min-width:0; font-size:14px; color:#222; line-height:1.5; word-break:break-all; }
@@ -88,6 +106,15 @@
   select.f-in { appearance:none; -webkit-appearance:none; background:transparent; }
   .id-tip { font-size:11px; color:#16a34a; margin-top:2px; }
   .id-tip.err { color:#dc2626; }
+  .lib-photos { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+  .lib-thumb { position:relative; height:74px; border-radius:8px; overflow:hidden; background:#f2f4f7; }
+  .lib-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .lib-thumb .del { position:absolute; top:3px; right:3px; width:18px; height:18px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:12px; line-height:18px; text-align:center; }
+  .lib-add { border:1px dashed #ccd3dc; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#98a2b3; cursor:pointer; font-size:11px; gap:2px; background:#fbfcfd; height:74px; }
+  .lib-add .p { font-size:20px; line-height:1; }
+  .lib-hint { padding-top:8px; font-size:11px; color:#a8b0bb; }
+  .lib-view-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:4px; }
+  .lib-view-strip .lib-thumb { cursor:default; }
   .type-chips { display:flex; gap:8px; flex:1; }
   .f-pick { flex:1; min-width:0; font-size:14px; color:#222; padding:5px 0; cursor:pointer; display:flex; align-items:center; }
   .f-pick::after { content:"›"; margin-left:auto; color:#b6bfcc; font-size:15px; }
@@ -165,6 +192,23 @@
     </div>
   </div>
 
+  <!-- 更改工价 -->
+  <div class="mask" id="priceMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">更改工价</div>
+        <div class="sheet-close" onclick="closePrice()">关闭</div>
+      </div>
+      <div class="sheet-body" id="priceBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closePrice()">返回</button>
+        <button class="btn-primary" onclick="confirmPrice()">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="libFile" accept="image/*" multiple style="display:none;">
+
   <!-- 通用选择弹层（部门 / 工种 / 施工队） -->
   <div class="mask" id="pickMask" style="z-index:60">
     <div class="sheet" style="max-height:70%">
@@ -230,6 +274,17 @@ let PEOPLE = [
   { id:"w12", grid:true, name:"邓志刚", phone:"13786552214", dept:"郴州公司/项目一部", idCard:"431003198905174431", trade:"普工", type:"临时工", team:"顺达劳务·一班", company:"湖南顺达劳务有限公司", insExpire:"2026-12-20", bank:"邓志刚", card:"6217001980033445", bankName:"中国建设银行郴州支行", sealed:false },
   { id:"w13", grid:true, name:"罗小军", phone:"13876554432", dept:"郴州公司/项目二部", idCard:"431003199309081236", trade:"副工", type:"临时工", team:"宏达建筑·二班", company:"郴州宏达建筑劳务有限公司", insExpire:"2026-11-28", bank:"罗小军", card:"6214830277881122", bankName:"招商银行郴州分行", sealed:false },
   { id:"w14", name:"彭建平", phone:"13677453321", dept:"郴州公司/项目一部", idCard:"431003198712223317", trade:"普工", type:"临时工", team:"众力劳务·三班", company:"湘南众力劳务有限公司", insExpire:"2026-11-08", bank:"彭建平", card:"6228480430556677", bankName:"中国农业银行郴州苏仙支行", sealed:false }
+];
+
+// 演示工价（元/天）与变更记录
+const WAGE_BY_TRADE = { "现场负责人":280, "电工":256, "焊工":230, "高处作业工":240, "起重司索":220, "挖掘机手":230, "汽车驾驶员":210, "普工":180, "副工":160, "安全员":220 };
+PEOPLE.forEach(p => {
+  if (p.wage == null) p.wage = WAGE_BY_TRADE[p.trade] || 180;
+  if (!Array.isArray(p.wageLog)) p.wageLog = [];
+});
+PEOPLE.find(p => p.id === "w02").wageLog = [
+  { date:"2026-11-12", op:"颜鹏", old:210, now:256, note:"年度加薪，调整工价" },
+  { date:"2026-01-11", op:"颜鹏", old:200, now:210, note:"" }
 ];
 
 // ============ 工具 ============
@@ -377,9 +432,9 @@ function render(){
         <span class="p-trade">${esc(p.trade || "未填工种")}</span>
       </div>
       <div class="p-sub">${maskPhone(p.phone)} · <b>${esc(p.dept || "未填部门")}</b></div>
-      ${(p.type === "外包" || p.type === "临时工") && (p.team || p.company) ? `<div class="p-sub">施工队：<b>${esc(p.team || p.company)}</b></div>` : ""}
-      ${p.insExpire ? `<div class="p-sub">保险到期 <b>${p.insExpire}</b></div>` : `<div class="p-sub">保险信息待补充</div>`}
-      ${CAN_EDIT ? `<div class="p-ops"><span class="p-edit" data-edit="${p.id}">编辑</span></div>` : ""}
+      ${(p.team || p.company) ? `<div class="p-sub">施工队：<b>${esc(p.team || p.company)}</b></div>` : ""}
+      <div class="p-sub">工价 <b><span class="wage-num">${Number(p.wage || 0).toFixed(2)}</span> 元/天</b></div>
+      ${CAN_EDIT ? `<div class="p-ops"><span class="p-price" data-price="${p.id}">更改工价</span><span class="p-edit" data-edit="${p.id}">编辑</span></div>` : ""}
     </div>`;
   }).join("");
 
@@ -391,6 +446,12 @@ function render(){
     btn.addEventListener("click", e => {
       e.stopPropagation();
       openForm(btn.dataset.edit);
+    });
+  });
+  $("list").querySelectorAll(".p-price").forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      openPrice(btn.dataset.price);
     });
   });
 }
@@ -406,12 +467,14 @@ function openView(id){
   $("viewBody").innerHTML = `
     <div class="v-row"><div class="k">姓名</div><div class="v">${esc(p.name)}</div></div>
     <div class="v-row"><div class="k">类型</div><div class="v">${esc(p.type)}</div></div>
+    <div class="v-row"><div class="k">工种</div><div class="v">${esc(p.trade || "—")}</div></div>
+    <div class="v-row"><div class="k">工价</div><div class="v"><span class="wage-num">${Number(p.wage || 0).toFixed(2)}</span> 元/天</div></div>
     <div class="v-row"><div class="k">施工队</div><div class="v">${esc(p.team || p.company || "—")}</div></div>
     <div class="v-row"><div class="k">国网准入</div><div class="v">${p.grid ? "已通过国网准入" : "未通过"}</div></div>
-    <div class="v-row"><div class="k">工种</div><div class="v">${esc(p.trade || "—")}</div></div>
     <div class="v-row"><div class="k">所属部门</div><div class="v">${esc(p.dept || "—")}</div></div>
     <div class="v-row"><div class="k">手机号</div><div class="v">${esc(p.phone || "—")}</div></div>
     <div class="v-row"><div class="k">身份证号</div><div class="v">${p.idCard ? esc(p.idCard.slice(0,6)) + "********" + esc(p.idCard.slice(-4)) : "—"}</div></div>
+    ${p.photos && p.photos.length ? `<div class="v-row"><div class="k">附件</div><div class="v" style="flex:1;min-width:0"><div class="lib-view-strip">${p.photos.map(s => `<div class="lib-thumb"><img src="${s}"></div>`).join("")}</div></div></div>` : ""}
     <div class="v-row"><div class="k">保险状态</div><div class="v">${ins.txt}${p.insExpire ? "（到期 " + esc(p.insExpire) + "）" : ""}</div></div>
     <div class="v-row"><div class="k">档案状态</div><div class="v">${p.sealed ? "已封存" : "在册"}</div></div>
     <div class="v-tip">此页仅供查看。如需修改档案信息，可由有编辑权限的账号在列表中点「编辑」进入。</div>
@@ -423,6 +486,7 @@ function closeView(){ $("viewMask").classList.remove("open"); viewId = null; }
 // ============ 新增 / 编辑 ============
 let editId = null, editType = "自有", editGrid = false;
 let formVals = { dept:"", trade:"", team:"" };
+let formPhotos = [];
 
 function openForm(id){
   editId = id || null;
@@ -434,6 +498,7 @@ function openForm(id){
     trade: p ? (p.trade || "") : "",
     team: p ? (p.team || p.company || "") : ""
   };
+  formPhotos = p ? (p.photos || []) : [];
   $("formTitle").textContent = p ? "编辑劳务人员" : "新增劳务人员";
   renderForm(p);
   $("formMask").classList.add("open");
@@ -469,6 +534,10 @@ function renderForm(p){
       <label>工种</label>
       <div class="f-pick ${formVals.trade ? "" : "ph"}" id="fTradeShow" onclick="openPicker('trade')">${esc(formVals.trade || "请选择工种")}</div>
     </div>
+    <div class="f-row" id="teamRow">
+      <label>施工队${isOut ? `<span class="req">*</span>` : ""}</label>
+      <div class="f-pick ${formVals.team ? "" : "ph"}" id="fTeamShow" onclick="openPicker('team')">${esc(formVals.team || "请选择施工队")}</div>
+    </div>
 
     <div class="f-sec">劳务关系</div>
     <div class="f-row">
@@ -486,10 +555,6 @@ function renderForm(p){
         <div class="tchip ${editType==="临时工"?"on":""}" data-t="临时工" onclick="setType('临时工')">临时工</div>
       </div>
     </div>
-    <div class="f-row" id="companyRow" ${isOut?"":"style=\"display:none\""}>
-      <label>施工队<span class="req">*</span></label>
-      <div class="f-pick ${formVals.team ? "" : "ph"}" id="fTeamShow" onclick="openPicker('team')">${esc(formVals.team || "请选择施工队")}</div>
-    </div>
 
     <div class="f-sec">银行信息</div>
     <div class="f-row">
@@ -505,6 +570,10 @@ function renderForm(p){
       <input class="f-in" id="fBank" placeholder="如 中国农业银行郴州苏仙支行" value="${esc(p ? p.bankName : "")}">
     </div>
 
+    <div class="f-sec">附件（身份证 / 保险单）</div>
+    <div class="lib-photos" id="libPhotos"></div>
+    <div class="lib-hint">选填，最多 3 张；可拍照或从相册选择</div>
+
     ${p ? `<div class="sealed-tip" style="margin-top:14px">保险信息由系统带出，本页不录入。当前：${p.insExpire ? insInfo(p).txt + " · 到期 " + p.insExpire : "暂无保单信息"}</div>` : ""}
 
     ${p ? `<div class="danger-row">
@@ -513,6 +582,7 @@ function renderForm(p){
     ${p && p.sealed ? `<div class="sealed-tip">该人员已封存，不可再参与日计划派工与日完工点工；解除封存后可继续使用。</div>` : ""}
   `;
   onIdInput();
+  renderLibPhotos();
 }
 function setGrid(v){
   editGrid = v;
@@ -525,8 +595,12 @@ function setType(t){
   document.querySelectorAll("#formBody .tchip").forEach(el => {
     el.classList.toggle("on", el.getAttribute("data-t") === t);
   });
-  const row = $("companyRow");
-  if (row) row.style.display = (t === "外包" || t === "临时工") ? "" : "none";
+  // 施工队常驻显示，仅外包 / 临时工为必选
+  const row = $("teamRow");
+  if (row) {
+    const isOut = t === "外包" || t === "临时工";
+    row.querySelector("label").innerHTML = "施工队" + (isOut ? `<span class="req">*</span>` : "");
+  }
 }
 function onIdInput(){
   const v = ($("fId").value || "").trim().toUpperCase();
@@ -541,6 +615,33 @@ function onIdInput(){
     tip.textContent = v.length === 18 ? "身份证校验不通过，请核对" : "身份证应为 18 位";
   }
 }
+// ====== 附件 ======
+function renderLibPhotos(){
+  const grid = $("libPhotos");
+  if (!grid) return;
+  let html = formPhotos.map((src, i) =>
+    `<div class="lib-thumb"><img src="${src}"><div class="del" data-i="${i}">×</div></div>`).join("");
+  if (formPhotos.length < 3) html += `<div class="lib-add" id="libAdd"><div class="p">＋</div><div>添加</div></div>`;
+  grid.innerHTML = html;
+  const add = $("libAdd");
+  if (add) add.addEventListener("click", () => $("libFile").click());
+  grid.querySelectorAll(".del").forEach(el => el.addEventListener("click", e => {
+    e.stopPropagation();
+    formPhotos.splice(Number(el.dataset.i), 1);
+    renderLibPhotos();
+  }));
+}
+$("libFile").addEventListener("change", e => {
+  const files = Array.from(e.target.files || []);
+  files.forEach(f => {
+    if (formPhotos.length >= 3) { toast("附件最多 3 张"); return; }
+    const r = new FileReader();
+    r.onload = ev => { formPhotos.push(ev.target.result); renderLibPhotos(); };
+    r.readAsDataURL(f);
+  });
+  e.target.value = "";
+});
+
 function saveForm(){
   const name = ($("fName").value || "").trim();
   if (!name) { toast("请填写姓名"); $("fName").focus(); return; }
@@ -560,12 +661,13 @@ function saveForm(){
     trade: formVals.trade,
     type: editType,
     grid: editGrid,
-    team: needTeam ? formVals.team : "",
-    company: needTeam ? (teamMeta ? teamMeta.company : "") : "",
+    team: formVals.team || "",
+    company: teamMeta ? teamMeta.company : "",
     bank: ($("fBankName2").value || "").trim(),
     card: ($("fCard").value || "").trim(),
     bankName: ($("fBank").value || "").trim(),
-    insExpire: editId ? (PEOPLE.find(x => x.id === editId) || {}).insExpire || "" : ""
+    insExpire: editId ? (PEOPLE.find(x => x.id === editId) || {}).insExpire || "" : "",
+    photos: formPhotos.slice()
   };
 
   if (editId) {
@@ -621,6 +723,52 @@ function pickItem(v){
 function closePicker(){
   $("pickMask").classList.remove("open");
   pickTarget = null;
+}
+
+// ============ 更改工价 ============
+let priceId = null;
+function todayStr(){ const d = new Date(); const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function openPrice(id){
+  const p = PEOPLE.find(x => x.id === id);
+  if (!p) return;
+  priceId = id;
+  renderPrice(p);
+  $("priceMask").classList.add("open");
+}
+function closePrice(){
+  $("priceMask").classList.remove("open");
+  priceId = null;
+}
+function renderPrice(p){
+  const logs = p.wageLog || [];
+  $("priceBody").innerHTML = `
+    <div class="price-info"><span class="pi-name">${esc(p.name)}</span><span class="pi-trade">${esc(p.trade || "")}</span><span class="pi-wage">现工价 ${Number(p.wage || 0).toFixed(2)} 元/天</span></div>
+    <div class="f-row"><label>最新工价</label><div class="wage-line"><input class="f-in" id="fWage" inputmode="decimal" placeholder="0.00" value="${p.wage || ""}"><span class="unit">元/天</span></div></div>
+    <div class="f-row" style="align-items:flex-start"><label>备注</label><textarea class="f-in" id="fWageNote" rows="3" placeholder="选填，如年度加薪、调整工价" style="resize:none;flex:1;line-height:1.6;"></textarea></div>
+    <div class="log-sec"><div class="f-sec" style="margin-top:0">变更记录</div>
+      ${logs.length ? logs.map(g => `
+        <div class="log-item">
+          <div class="log-top"><span>${esc(g.date)}</span><span>操作人 ${esc(g.op)}</span></div>
+          <div class="log-val"><span class="old">${Number(g.old).toFixed(2)}</span><span class="arrow">→</span><span class="now">${Number(g.now).toFixed(2)}</span></div>
+          ${g.note ? `<div class="log-note">${esc(g.note)}</div>` : ""}
+        </div>`).join("") : `<div class="empty" style="margin:16px 0">暂无变更记录</div>`}
+    </div>`;
+}
+function confirmPrice(){
+  const p = PEOPLE.find(x => x.id === priceId);
+  if (!p) return;
+  const v = parseFloat(($("fWage").value || "").replace(/[^\d.]/g, ""));
+  if (isNaN(v) || v <= 0) { toast("请填写正确的最新工价"); return; }
+  const note = ($("fWageNote").value || "").trim();
+  const old = Number(p.wage || 0);
+  if (v !== old) {
+    p.wageLog = p.wageLog || [];
+    p.wageLog.unshift({ date: todayStr(), op: "王敏", old: old, now: v, note });
+    p.wage = v;
+  }
+  closePrice();
+  render();
+  toast("工价已更新");
 }
 
 // ============ 封存 / 解封 ============

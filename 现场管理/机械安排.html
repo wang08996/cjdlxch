@@ -98,23 +98,29 @@
   .fld-pick { display: flex; align-items: center; justify-content: space-between; min-height: 42px; border: 1px solid #e5e9ef; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #222; background: #fafbfc; cursor: pointer; }
   .fld-pick.ph { color: #b6bec9; }
   .fld-pick .arr { color: #c9cdd4; font-size: 13px; }
+  .date-pick .date-val { font-weight: 600; letter-spacing: .2px; }
+  .date-pick .date-wk { margin-left: 6px; font-size: 12.5px; color: #8a94a6; flex: 1; }
   .src-tip { background: #f6f9fd; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #5b6472; line-height: 1.6; margin-bottom: 14px; }
   .src-tip b { color: #1d4ed8; font-weight: 600; }
-  .slot { border: 1px solid #e9edf3; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fbfcfe; }
-  .slot-h { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #2b7cff; margin-bottom: 8px; }
+  .slot { border: 1px solid #e9edf3; border-radius: 10px; padding: 8px 10px; margin-bottom: 7px; background: #fbfcfe; }
+  .slot-h { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; color: #2b7cff; margin-bottom: 6px; }
+  .slot-h .slot-type { display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
+  .slot-h .slot-type .arr { color: #9db8e8; font-size: 11px; font-weight: 400; }
   .slot-h .del { font-size: 12px; color: #bbb; font-weight: 400; cursor: pointer; }
-  .slot .fld-in { background: #fff; }
+  .slot .fld-in { background: #fff; height: 34px; font-size: 13.5px; }
   .slot .fld-l { margin-bottom: 5px; font-size: 11px; }
-  .slot-rent { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; padding: 8px 10px; border: 1px dashed #dfe6f2; border-radius: 8px; background: #fff; font-size: 12px; color: #333; cursor: pointer; }
+  .slot-line { display: flex; align-items: center; gap: 8px; }
+  .slot-line .slot-plate { flex: 1; min-width: 0; }
+  .slot-rent { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 6px 9px; border: 1px dashed #dfe6f2; border-radius: 8px; background: #fff; font-size: 11.5px; color: #333; cursor: pointer; }
   .slot-rent.ph { color: #b6bec9; }
   .slot-rent.on { border-style: solid; border-color: #bcd4ff; color: #2b7cff; background: #f5f9ff; }
   .slot-rent .arr { color: #c9cdd4; font-size: 12px; }
-  .slot-price { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
-  .slot-price .lbl { font-size: 12px; color: #66707c; flex: none; }
-  .slot-price input { flex: 1; height: 34px; border: 1px solid #e5e9ef; border-radius: 8px; padding: 0 10px; font-size: 14px; font-weight: 600; color: #e5342b; background: #fff; outline: none; font-family: inherit; }
+  .slot-price { display: flex; align-items: center; gap: 5px; flex: none; }
+  .slot-price .lbl { font-size: 11px; color: #66707c; flex: none; }
+  .slot-price input { width: 62px; height: 34px; border: 1px solid #e5e9ef; border-radius: 8px; padding: 0 6px; font-size: 13.5px; font-weight: 600; color: #222; background: #fff; outline: none; font-family: inherit; text-align: center; }
   .slot-price input:focus { border-color: #2b7cff; }
-  .slot-price .unit { font-size: 12px; color: #98a2b3; flex: none; }
-  .add-slot { width: 100%; height: 38px; border: 1px dashed #c9d6e8; border-radius: 10px; background: #fafcff; color: #2b7cff; font-size: 13px; cursor: pointer; }
+  .slot-price .unit { font-size: 11px; color: #98a2b3; flex: none; }
+  .add-slot { width: 100%; height: 36px; border: 1px dashed #c9d6e8; border-radius: 10px; background: #fafcff; color: #2b7cff; font-size: 13px; cursor: pointer; }
 
   /* 选择项 */
   .pick-item { display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; background: #fafbfc; margin-bottom: 8px; }
@@ -213,6 +219,17 @@
           <div class="src-tip" id="rentTip" style="margin-bottom:10px;"></div>
           <input class="search" id="rentKw" placeholder="搜索或输入租赁公司名称" oninput="renderRentPick()" style="margin-bottom:10px;">
           <div id="rentPick"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 弹层：机械类型选择 ===== -->
+    <div class="mask" id="typeMask">
+      <div class="sheet" style="max-height:70%;">
+        <div class="sheet-head"><div class="sheet-title">选择机械类型</div><div class="sheet-close" onclick="closeMask('typeMask')">关闭</div></div>
+        <div class="sheet-body">
+          <div class="src-tip" id="typeTip" style="margin-bottom:10px;"></div>
+          <div id="typePick"></div>
         </div>
       </div>
     </div>
@@ -453,7 +470,7 @@ function renderRecords() {
       <div class="card-head"><div class="meta">${src} · ${String(a.createdAt || "").slice(5)}</div>
         <span class="badge ${st.cls}">${st.name}</span></div>
       <div class="p-name">${a.project}</div>
-      <div class="mach-hl"><span class="k">机械：</span>${a.type} · ${a.plate}</div>
+      <div class="mach-hl"><span class="k">机械：</span>${a.type} · ${a.plate || "车牌待定"}</div>
       <div class="line"><span>租赁：</span>${a.rental} · 单价 ${money(a.price)} 元/台班</div>
       <div class="line"><span>安排日期：</span>${fmtDate(a.date)}</div>
       ${a.note ? `<div class="line"><span>备注：</span>${a.note}</div>` : ""}
@@ -526,8 +543,7 @@ function buildForm() {
   let html = "";
   if (formMode === "req") {
     const req = form.reqNo ? reqOf(form.reqNo) : null;
-    html += `<div class="src-tip">来源申请 <b>${req ? req.no : "—"}</b>${req && req.reason ? " · " + req.reason : ""}<br>
-      按申请台数逐台填写车牌号与单价，安排信息将回写到申请人的「我的申请」</div>`;
+    html += `<div class="src-tip">来源申请 <b>${req ? req.no : "—"}</b>${req && req.reason ? " · " + req.reason : ""}</div>`;
   } else if (formMode === "edit") {
     html += `<div class="src-tip">记录 <b>${form.reqNo || "直接安排"}</b> · 可修改日期、租赁公司、车牌、单价与状态</div>`;
   }
@@ -538,49 +554,38 @@ function buildForm() {
     <div class="fld-pick ${form.project ? "" : "ph"}" onclick="openProjPick()">${form.project || "请选择项目"}<span class="arr">›</span></div>
   </div>`;
 
-  // 机械类型（仅新增/编辑单选）
-  if (formMode !== "req") {
-    html += `<div class="fld">
-      <div class="fld-l"><i>*</i>机械类型</div>
-      <div class="chips" id="typeChips">${MACHINE_TYPES.map(t =>
-        `<div class="chip ${form.type === t ? "on" : ""}" onclick="setType('${t}')">${t}</div>`).join("")}</div>
-    </div>`;
-  }
-
-  // 台位车牌
-  html += `<div class="fld">
-    <div class="fld-l"><i>*</i>车牌号</div>
-    ${form.slots.map((s, i) => `<div class="slot">
-      <div class="slot-h">${form.slots.length > 1 ? s.type : (s.type || form.type)}
-        ${(formMode === "new" && form.slots.length > 1) ? `<span class="del" onclick="delSlot(${i})">删除</span>` : ""}</div>
-      <input class="fld-in" placeholder="如 湘L·E6666" value="${s.plate}" oninput="setPlate(${i}, this.value)">
-      ${form.slots.length > 1 ? `<div class="slot-rent ${s.rental ? "on" : "ph"}" onclick="openRentPick(${i});event.stopPropagation();">${s.rental || (form.rental ? "默认 " + form.rental : "该台租赁公司（默认同下方）")}<span class="arr">›</span></div>` : ""}
-      <div class="slot-price">
-        <span class="lbl">单价</span>
-        <input type="text" inputmode="decimal" value="${s.price || ''}" placeholder="该台单价" onclick="event.stopPropagation();" oninput="setSlotPrice(${i}, this.value)">
-        <span class="unit">元/台班</span>
-      </div>
-    </div>`).join("")}
-    ${formMode === "new" ? `<button class="add-slot" onclick="addSlot()">＋ 增加一台</button>` : ""}
-  </div>`;
-
-  // 安排日期
-  const ds = [
-    { o: 0, t: "今天" }, { o: 1, t: "明天" }, { o: 2, t: "后天" }, { o: 3, t: "大后天" }
-  ];
-  html += `<div class="fld">
-    <div class="fld-l"><i>*</i>安排日期</div>
-    <div class="chips">${ds.map(d => {
-      const v = todayStr(d.o);
-      return `<div class="chip ${form.date === v ? "on" : ""}" onclick="setDate('${v}')">${d.t} ${fmtDate(v)}</div>`;
-    }).join("")}<div class="chip ${ds.every(d => todayStr(d.o) !== form.date) ? "on" : ""}" onclick="pickOtherDate()">其他日期${ds.every(d => todayStr(d.o) !== form.date) ? " " + fmtDate(form.date) : ""}</div></div>
-    <input type="date" id="datePick" onchange="setDate(this.value)" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
-  </div>`;
-
-  // 租赁公司（默认值，逐台可单独指定）
+  // 租赁公司（默认值，逐台可单独指定）—— 紧跟项目，逐台默认取这里
   html += `<div class="fld">
     <div class="fld-l"><i>*</i>默认租赁公司</div>
     <div class="fld-pick ${form.rental ? "" : "ph"}" onclick="openRentPick(-1)">${form.rental || "未单独指定的台位按此公司"}<span class="arr">›</span></div>
+  </div>`;
+
+  // 台位车牌（机械类型在每台的标题上直接改）
+  html += `<div class="fld">
+    <div class="fld-l"><i>*</i>车牌号</div>
+    ${form.slots.map((s, i) => `<div class="slot">
+      <div class="slot-h">
+        <span class="slot-type" onclick="openTypePick(${i})">${s.type || form.type}<span class="arr">▾</span></span>
+        ${(formMode !== "edit" && form.slots.length > 1) ? `<span class="del" onclick="delSlot(${i})">删除</span>` : ""}</div>
+      <div class="slot-line">
+        <input class="fld-in slot-plate" placeholder="如 湘L·E6666" value="${s.plate}" oninput="setPlate(${i}, this.value)">
+        <div class="slot-price">
+          <span class="lbl">单价</span>
+          <input type="text" inputmode="decimal" value="${s.price || ''}" placeholder="—" onclick="event.stopPropagation();" oninput="setSlotPrice(${i}, this.value)">
+          <span class="unit">元/台班</span>
+        </div>
+      </div>
+      ${form.slots.length > 1 ? `<div class="slot-rent ${s.rental ? "on" : "ph"}" onclick="openRentPick(${i});event.stopPropagation();">${s.rental || (form.rental ? "默认 " + form.rental : "该台租赁公司（默认用上方）")}<span class="arr">›</span></div>` : ""}
+    </div>`).join("")}
+    ${formMode !== "edit" ? `<button class="add-slot" onclick="addSlot()">＋ 增加一台</button>` : ""}
+  </div>`;
+
+  // 安排日期（默认带出申请需求日期，点开可选改）
+  const wk = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date(form.date + "T00:00:00").getDay()] || "";
+  html += `<div class="fld">
+    <div class="fld-l"><i>*</i>安排日期</div>
+    <div class="fld-pick date-pick" onclick="pickOtherDate()"><span class="date-val">${form.date}</span><span class="date-wk">${wk}</span><span class="arr">›</span></div>
+    <input type="date" id="datePick" value="${form.date}" onchange="setDate(this.value)" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
   </div>`;
 
   // 备注
@@ -634,7 +639,43 @@ function addSlot() {
   form.slots.push({ type: form.type, plate: "", rental: "", price: MACHINE_PRICE[form.type] || 0 });
   buildForm();
 }
-function delSlot(i) { form.slots.splice(i, 1); buildForm(); }
+function delSlot(i) {
+  if (form.slots.length <= 1) { toast("至少保留一台"); return; }
+  form.slots.splice(i, 1);
+  buildForm();
+}
+
+// ====== 逐台机械类型选择 ======
+let typeSlotIdx = -1;
+function openTypePick(i) {
+  if (!form || !form.slots[i]) return;
+  typeSlotIdx = i;
+  const tip = document.getElementById("typeTip");
+  if (tip) tip.innerHTML = `第 ${i + 1} 台的机械类型，可直接改成本次实际进场的类型`;
+  renderTypePick();
+  openMask("typeMask");
+}
+function renderTypePick() {
+  const cur = (form.slots[typeSlotIdx] || {}).type || "";
+  document.getElementById("typePick").innerHTML = MACHINE_TYPES.map(t =>
+    `<div class="pick-item ${cur === t ? "on" : ""}" onclick="pickType('${t}')">
+      <div class="txt"><div class="n">${t}</div><div class="d">参考单价 ${MACHINE_PRICE[t] || 0} 元/台班</div></div>
+      <div class="tick">✓</div>
+    </div>`).join("");
+}
+function pickType(t) {
+  const s = form && form.slots[typeSlotIdx];
+  if (s) {
+    const base = String(s.type || "").replace(/[①②③④⑤⑥⑦⑧]/g, "");  // 编辑态类型带①②，取基础类型算默认价
+    const keepPrice = s.price && s.price !== (MACHINE_PRICE[base] || 0);  // 手填过的单价保留
+    s.type = t;
+    if (!keepPrice) s.price = MACHINE_PRICE[t] || 0;
+    if (typeSlotIdx === 0) form.type = t;
+  }
+  typeSlotIdx = -1;
+  closeMask("typeMask");
+  buildForm();
+}
 function setDate(v) { if (!v) return; form.date = v; buildForm(); }
 function pickOtherDate() {
   const dp = document.getElementById("datePick");
@@ -727,11 +768,8 @@ function saveForm() {
   if (!form.project) { toast("请先选择项目"); return; }
   if (!form.date) { toast("请选择安排日期"); return; }
   if (!form.rental && !form.slots.every(s => s.rental)) { toast("请选择租赁公司"); return; }
-  const filled = form.slots.filter(s => s.plate);
-  if (!filled.length) { toast("请填写车牌号"); return; }
   for (let i = 0; i < form.slots.length; i++) {
     const s = form.slots[i];
-    if (!s.plate) { toast("第 " + (i + 1) + " 台车牌号未填写"); return; }
     if (!s.price || s.price <= 0) { toast("第 " + (i + 1) + " 台「" + (s.type || form.type) + "」单价未填写"); return; }
     if (plateDup(s.plate, form.date, editId)) { toast("车牌 " + s.plate + " 在 " + fmtDate(form.date) + " 已有安排"); return; }
   }
@@ -751,10 +789,16 @@ function saveForm() {
   }
   const req = formMode === "req" && form.reqNo ? reqOf(form.reqNo) : null;
   const items = [];
+  // 同类型多台用①②区分，不同类型按各自类型名
+  const cnt = {}, used = {};
+  form.slots.forEach(s => { const t = s.type || form.type; cnt[t] = (cnt[t] || 0) + 1; });
   form.slots.forEach(s => {
+    const t = s.type || form.type;
+    used[t] = (used[t] || 0) + 1;
+    const typeName = cnt[t] > 1 ? t + MACH_ORD[used[t] - 1] : t;
     items.push({
       id: "A" + SEQ++, reqNo: req ? req.no : null, project: form.project, code: form.code,
-      type: req ? s.type : (form.slots.length > 1 ? form.type + MACH_ORD[items.length] : form.type),
+      type: typeName,
       date: form.date, rental: s.rental || form.rental, plate: s.plate, price: s.price || form.price,
       note: form.note, status: req ? "plan" : "plan", creator: ME, createdAt: nowText()
     });
@@ -790,7 +834,7 @@ function askDelete(id) {
   delId = id;
   const a = ASSIGNS.find(x => x.id === id);
   document.getElementById("delText").innerHTML =
-    `确定删除「${a.project} · ${a.type} ${a.plate}」这条安排？<br>
+    `确定删除「${a.project} · ${a.type} ${a.plate || "车牌待定"}」这条安排？<br>
      <span style="color:#98a2b3;font-size:12px;">删除后该机械回到待安排，可重新安排。</span>`;
   openMask("delMask");
 }

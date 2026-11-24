@@ -184,6 +184,14 @@
   .ma-unit { font-size:13px; color:#66707c; flex:none; }
   .ma-row input.amt-in { color:#e5342b; font-weight:700; font-size:15px; }
   .ma-row input.amt-in::placeholder { color:#f0a8a3; font-weight:400; font-size:14px; }
+  .ma-row input.pick-in { background:#f9fafb; color:#222; cursor:pointer; }
+  .ma-row input.pick-in::placeholder { color:#98a2b3; }
+  .pick-wrap { flex:1; position:relative; }
+  .pick-wrap input { width:100%; }
+  .pick-arrow { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#98a2b3; font-size:12px; pointer-events:none; }
+  .opt-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 14px; border-bottom:1px solid #f1f3f7; cursor:pointer; font-size:14px; color:#222; }
+  .opt-item.on { color:#2b7cff; font-weight:600; }
+  .opt-check { color:#2b7cff; font-size:15px; flex:none; }
   .pick-row {
     margin:0 12px 8px; padding:9px; text-align:center; font-size:12px; color:#2b7cff;
     background:#fff; border-radius:10px; cursor:pointer;
@@ -510,6 +518,7 @@
         <div class="sheet-title" id="workerSheetTitle">选择人员</div>
         <div class="sheet-close" onclick="closeWorkerPicker()">关闭</div>
       </div>
+      <div class="qty-search-wrap"><input class="qty-search" id="workerSearch" placeholder="搜索姓名 / 工种 / 单位" oninput="renderPickerList()"></div>
       <div class="sheet-body" id="workerList"></div>
       <div class="sheet-foot"><button class="btn-primary" id="workerConfirmBtn" style="width:100%;" onclick="confirmWorkerPicker()">下一步：选项目</button></div>
     </div>
@@ -707,9 +716,9 @@
         <div class="sheet-close" onclick="closeMachAdd()">关闭</div>
       </div>
       <div class="sheet-body">
-        <div class="ma-row"><label>项目</label><select id="maProj"></select></div>
-        <div class="ma-row"><label>机械类型</label><select id="maType"></select></div>
-        <div class="ma-row"><label>租赁公司</label><select id="maRental"></select></div>
+        <div class="ma-row"><label>项目</label><div class="pick-wrap"><input class="pick-in" id="maProj" readonly placeholder="点击选择项目" onclick="openMaPicker('proj')"><span class="pick-arrow">▾</span></div></div>
+        <div class="ma-row"><label>机械类型</label><div class="pick-wrap"><input class="pick-in" id="maType" readonly placeholder="点击选择类型" onclick="openMaPicker('type')"><span class="pick-arrow">▾</span></div></div>
+        <div class="ma-row"><label>租赁公司</label><div class="pick-wrap"><input class="pick-in" id="maRental" readonly placeholder="点击选择租赁公司" onclick="openMaPicker('rental')"><span class="pick-arrow">▾</span></div></div>
         <div class="ma-row"><label>车牌</label><input id="maPlate" placeholder="如 湘L-E6666（选填）"></div>
         <div class="ma-row"><label>工时</label><input id="maHours" type="number" step="0.5" min="0" max="24" value="8" placeholder="小时"><span class="ma-unit">小时</span></div>
       </div>
@@ -717,6 +726,20 @@
         <button class="btn-secondary" onclick="closeMachAdd()">取消</button>
         <button class="btn-primary" onclick="confirmMachAdd()">确定</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 通用选项弹框（项目 / 类型 / 租赁公司） -->
+  <div class="mask" id="optMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="optTitle">选择</div>
+        <div class="sheet-close" onclick="closeOpt()">关闭</div>
+      </div>
+      <div class="qty-search-wrap" id="optSearchWrap" style="display:none;">
+        <input class="qty-search" id="optSearch" placeholder="搜索" oninput="renderOptList()">
+      </div>
+      <div class="sheet-body" id="optList"></div>
     </div>
   </div>
 
@@ -1437,12 +1460,19 @@ function renderMachTab(data) {
   list.forEach(m => { if (!codes.includes(m.projectCode)) codes.push(m.projectCode); });
 
   if (!codes.length) {
+    // 已审核（只读查看）时不显示「手动加机械」入口
+    if (dis) {
+      html += `<div class="mach-pick-card">
+      <div class="mpc-t">今天日计划没有安排机械</div>
+    </div>`;
+      return html;
+    }
     html += `<div class="mach-pick-card">
       <div class="mpc-t">今天日计划没有安排机械</div>
       <div class="mpc-s">可手动新增机械，或回日计划先提机械需求</div>
-      <button class="mpc-btn" onclick="openMachAdd()" ${dis ? "disabled" : ""}>+ 手动加机械</button>
+      <button class="mpc-btn" onclick="openMachAdd()">+ 手动加机械</button>
     </div>`;
-    if (!dis) html += `<div class="add-row" onclick="openMachAdd()">+ 加机械</div>`;
+    html += `<div class="add-row" onclick="openMachAdd()">+ 加机械</div>`;
     return html;
   }
 
@@ -1665,32 +1695,76 @@ function pickMachFor(orderId) {
 }
 
 // ====== 新增机械 ======
+let maSel = { proj:"", projName:"", type:"", rental:"" };
+let maPickerTarget = null;
 function openMachAdd(code) {
-  const ps = document.getElementById("maProj");
-  ps.innerHTML = PROJECT_LIB.map(p => `<option value="${p.code}">${p.name}</option>`).join("");
-  if (code) ps.value = code;
-  const ts = document.getElementById("maType");
-  ts.innerHTML = MACH_TYPES.map(t => `<option>${t}</option>`).join("");
-  const rs = document.getElementById("maRental");
-  rs.innerHTML = RENTALS.map(r => `<option>${r}</option>`).join("");
+  const firstProj = PROJECT_LIB[0];
+  maSel = {
+    proj: code || (firstProj ? firstProj.code : ""),
+    projName: "",
+    type: MACH_TYPES[0] || "",
+    rental: RENTALS[0] || ""
+  };
+  if (maSel.proj) { const p = projById(maSel.proj); maSel.projName = p ? p.name : ""; }
+  renderMaFields();
   document.getElementById("maPlate").value = "";
   document.getElementById("maHours").value = "1";
   document.getElementById("machAddMask").classList.add("open");
 }
+function renderMaFields(){
+  document.getElementById("maProj").value = maSel.projName;
+  document.getElementById("maType").value = maSel.type;
+  document.getElementById("maRental").value = maSel.rental;
+}
 function closeMachAdd() {
   document.getElementById("machAddMask").classList.remove("open");
 }
+let maPickerOpts = [];
+function openMaPicker(kind){
+  maPickerTarget = kind;
+  let opts = [];
+  if (kind === "proj") opts = PROJECT_LIB.map(p => ({ v:p.code, l:p.name }));
+  else if (kind === "type") opts = MACH_TYPES.map(t => ({ v:t, l:t }));
+  else opts = RENTALS.map(r => ({ v:r, l:r }));
+  maPickerOpts = opts;
+  document.getElementById("optTitle").textContent = kind==="proj" ? "选择项目" : kind==="type" ? "选择机械类型" : "选择租赁公司";
+  const needSearch = kind !== "type";
+  document.getElementById("optSearchWrap").style.display = needSearch ? "block" : "none";
+  const si = document.getElementById("optSearch");
+  si.value = "";
+  si.placeholder = kind==="proj" ? "搜索项目名称" : "搜索租赁公司";
+  renderOptList();
+  document.getElementById("optMask").classList.add("open");
+}
+function renderOptList(){
+  const kw = (document.getElementById("optSearch").value || "").trim();
+  const cur = maPickerTarget==="proj" ? maSel.proj : maSel[maPickerTarget];
+  const opts = maPickerOpts.filter(o => !kw || o.l.includes(kw));
+  if (!opts.length) { document.getElementById("optList").innerHTML = `<div style="padding:30px;text-align:center;color:#999;font-size:13px;">无匹配选项</div>`; return; }
+  document.getElementById("optList").innerHTML = opts.map(o => `
+    <div class="opt-item ${o.v===cur?'on':''}" onclick="pickOpt('${o.v}','${String(o.l).replace(/'/g,"\\'")}')">
+      <span>${o.l}</span><span class="opt-check">${o.v===cur?'✓':''}</span>
+    </div>`).join("");
+}
+function pickOpt(v,l){
+  if (maPickerTarget==="proj"){ maSel.proj=v; maSel.projName=l; }
+  else if (maPickerTarget==="type"){ maSel.type=v; }
+  else { maSel.rental=v; }
+  renderMaFields();
+  closeOpt();
+}
+function closeOpt(){ document.getElementById("optMask").classList.remove("open"); }
 function confirmMachAdd() {
   const data = COMPLETIONS[currentDate];
-  const projectCode = document.getElementById("maProj").value;
-  const type = document.getElementById("maType").value;
-  const rental = document.getElementById("maRental").value;
+  if (!maSel.proj) return toast("请选择项目");
+  if (!maSel.type) return toast("请选择机械类型");
+  if (!maSel.rental) return toast("请选择租赁公司");
   const plate = (document.getElementById("maPlate").value || "").trim();
   const hRaw = parseFloat(document.getElementById("maHours").value);
   if (isNaN(hRaw) || hRaw < 0 || hRaw > 24) return toast("工时请填 0–24 小时");
   if (!data.machLog) data.machLog = [];
   data.machLog.push({
-    projectCode, type, rental, plate,
+    projectCode: maSel.proj, type: maSel.type, rental: maSel.rental, plate,
     hours: Math.round(hRaw * 2) / 2, from: "manual"
   });
   closeMachAdd();
@@ -2366,6 +2440,7 @@ function openWorkerPicker(){
   pickerCtx = { type:"worker" };
   document.getElementById("workerSheetTitle").textContent = "选择工人";
   document.getElementById("workerConfirmBtn").textContent = "下一步：选项目";
+  document.getElementById("workerSearch").value = "";
   renderWorkerList();
   document.getElementById("workerMask").classList.add("open");
 }
@@ -2380,14 +2455,21 @@ function openWorkerPickerFor(code){
 function openSubPicker(){
   pickerCtx = { type:"sub" };
   document.getElementById("workerSheetTitle").textContent = "选择外协设备";
+  document.getElementById("workerSearch").value = "";
   renderSubList();
   document.getElementById("workerMask").classList.add("open");
+}
+function renderPickerList(){
+  if (pickerCtx && pickerCtx.type === "sub") renderSubList(); else renderWorkerList();
 }
 function renderWorkerList(){
   const code = pickerCtx && pickerCtx.projectCode;
   const cur = COMPLETIONS[currentDate].workLog.filter(w => !code || w.projectCode === code).map(w => w.wid);
+  const kw = (document.getElementById("workerSearch").value || "").trim();
+  const list = WORKERS.filter(w => !kw || w.name.includes(kw) || (w.role || "").includes(kw) || (w.type || "").includes(kw));
+  if (!list.length) { document.getElementById("workerList").innerHTML = `<div style="padding:30px;text-align:center;color:#999;font-size:13px;">无匹配人员</div>`; return; }
   let html = "";
-  WORKERS.forEach(w => {
+  list.forEach(w => {
     // 不预选：全部由用户自己勾选
     const isOn = false;
     const already = cur.includes(w.id);
@@ -2405,8 +2487,11 @@ function renderWorkerList(){
 }
 function renderSubList(){
   const cur = COMPLETIONS[currentDate].subLog.map(s=>s.sid);
+  const kw = (document.getElementById("workerSearch").value || "").trim();
+  const list = SUBS.filter(s => !kw || (s.type || "").includes(kw) || (s.unit || "").includes(kw));
+  if (!list.length) { document.getElementById("workerList").innerHTML = `<div style="padding:30px;text-align:center;color:#999;font-size:13px;">无匹配设备</div>`; return; }
   let html = "";
-  SUBS.forEach(s => {
+  list.forEach(s => {
     const isOn = cur.includes(s.id);
     html += `<div class="worker-item">
       <div><div class="worker-name">🚜 ${s.type}</div><div class="worker-meta">¥${s.price}/${s.unit}</div></div>

@@ -220,9 +220,9 @@
               <div class="val" id="vDept">郴州公司/项目一部</div>
               <div class="arr">›</div>
             </div>
-            <div class="row"><div class="lbl"><i>*</i>姓名</div><input class="inp" id="fName" placeholder="请输入人员姓名"></div>
-            <div class="row"><div class="lbl"><i>*</i>手机号</div><input class="inp" id="fPhone" inputmode="numeric" maxlength="11" placeholder="11 位手机号"></div>
-            <div class="row"><div class="lbl"><i>*</i>身份证号</div><input class="inp" id="fIdCard" maxlength="18" placeholder="18 位身份证号"></div>
+            <div class="row" onclick="openText('name')"><div class="lbl"><i>*</i>姓名</div><div class="val ph" id="vName">请输入人员姓名</div><div class="arr">›</div></div>
+            <div class="row" onclick="openText('phone')"><div class="lbl"><i>*</i>手机号</div><div class="val ph" id="vPhone">11 位手机号</div><div class="arr">›</div></div>
+            <div class="row" onclick="openText('idCard')"><div class="lbl"><i>*</i>身份证号</div><div class="val ph" id="vIdCard">18 位身份证号</div><div class="arr">›</div></div>
             <div class="row" onclick="openPick('trade')">
               <div class="lbl"><i>*</i>工种</div>
               <div class="val ph" id="vTrade">请选择工种</div>
@@ -247,9 +247,9 @@
 
           <div class="sec-title">银行卡信息（用于劳务结算打款）</div>
           <div class="card">
-            <div class="row"><div class="lbl"><i>*</i>户名</div><input class="inp" id="fBankName" placeholder="默认同姓名"></div>
-            <div class="row"><div class="lbl"><i>*</i>银行账号</div><input class="inp" id="fBankCard" inputmode="numeric" maxlength="23" placeholder="16–19 位银行卡号"></div>
-            <div class="row"><div class="lbl"><i>*</i>开户行</div><input class="inp" id="fBank" placeholder="如：中国农业银行郴州苏仙支行"></div>
+            <div class="row" onclick="openText('bankName')"><div class="lbl"><i>*</i>户名</div><div class="val ph" id="vBankName">默认同姓名</div><div class="arr">›</div></div>
+            <div class="row" onclick="openText('bankCard')"><div class="lbl"><i>*</i>银行账号</div><div class="val ph" id="vBankCard">16–19 位银行卡号</div><div class="arr">›</div></div>
+            <div class="row" onclick="openText('bank')"><div class="lbl"><i>*</i>开户行</div><div class="val ph" id="vBank">如：中国农业银行郴州苏仙支行</div><div class="arr">›</div></div>
           </div>
 
           <div class="photo-card">
@@ -319,6 +319,14 @@
         <div class="cs-head"><div class="t" id="pickTitle">选择</div><div class="x" onclick="closePick()">关闭</div></div>
         <div class="cs-search"><input id="pickKw" placeholder="搜索" oninput="renderPickList()"></div>
         <div class="cs-list" id="pickList"></div>
+      </div>
+
+      <!-- 单行文本输入浮层 -->
+      <div class="mask" id="txtMask" onclick="closeText()"></div>
+      <div class="card-sheet" id="txtSheet">
+        <div class="cs-head"><div class="t" id="txtTitle">输入</div><div class="x" onclick="closeText()">关闭</div></div>
+        <div class="cs-search"><input id="txtInput" autocomplete="off" onkeydown="if(event.key==='Enter')confirmText()"></div>
+        <div class="cs-foot"><button class="btn-primary" onclick="confirmText()">确定</button></div>
       </div>
 
       <div class="toast" id="toast"></div>
@@ -497,6 +505,54 @@ $("fileInput").addEventListener("change", e => {
   e.target.value = "";
 });
 
+// ============ 单行文本弹窗输入 ============
+const TEXTS = {
+  name:     { el:"vName",     title:"姓名",       ph:"请输入人员姓名", max:20, mode:"text" },
+  phone:    { el:"vPhone",    title:"手机号",     ph:"11 位手机号",    max:11, mode:"phone" },
+  idCard:   { el:"vIdCard",   title:"身份证号",   ph:"18 位身份证号",  max:18, mode:"idcard" },
+  bankName: { el:"vBankName", title:"银行卡户名", ph:"默认同姓名",     max:20, mode:"text" },
+  bankCard: { el:"vBankCard", title:"银行账号",   ph:"16–19 位银行卡号", max:23, mode:"card" },
+  bank:     { el:"vBank",     title:"开户行",     ph:"如：中国农业银行郴州苏仙支行", max:40, mode:"text" }
+};
+const texts = { name:"", phone:"", idCard:"", bankName:"", bankCard:"", bank:"" };
+let txtKey = null;
+
+function renderTexts(){
+  Object.keys(TEXTS).forEach(k => {
+    const c = TEXTS[k], el = $(c.el), v = texts[k];
+    el.textContent = v || c.ph;
+    el.classList.toggle("ph", !v);
+  });
+}
+function openText(k){
+  txtKey = k;
+  const c = TEXTS[k], inp = $("txtInput");
+  $("txtTitle").textContent = c.title;
+  inp.value = texts[k] || "";
+  inp.placeholder = c.ph;
+  inp.maxLength = c.max;
+  inp.inputMode = c.mode === "text" ? "" : "numeric";
+  $("txtMask").classList.add("active");
+  $("txtSheet").classList.add("active");
+  setTimeout(() => inp.focus(), 60);
+}
+function closeText(){
+  $("txtMask").classList.remove("active");
+  $("txtSheet").classList.remove("active");
+  txtKey = null;
+}
+function confirmText(){
+  if (!txtKey) return;
+  const c = TEXTS[txtKey];
+  let v = ($("txtInput").value || "").trim();
+  if (c.mode === "phone") v = v.replace(/\D/g, "").slice(0, 11);
+  if (c.mode === "idcard") v = v.replace(/[^\dXx]/g, "").slice(0, 18).toUpperCase();
+  if (c.mode === "card") v = v.replace(/\D/g, "").slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 ");
+  texts[txtKey] = v;
+  renderTexts();
+  closeText();
+}
+
 // ============ 校验与提交 ============
 function idOk(v){
   if (!/^\d{17}[\dXx]$/.test(v)) return false;
@@ -508,11 +564,11 @@ function idOk(v){
 }
 
 function submitApply(){
-  const name = $("fName").value.trim();
-  const phone = $("fPhone").value.trim();
-  const idc = $("fIdCard").value.trim();
-  const bankName = $("fBankName").value.trim() || name;
-  const card = $("fBankCard").value.replace(/\s/g, "");
+  const name = texts.name.trim();
+  const phone = texts.phone.trim();
+  const idc = texts.idCard.trim();
+  const bankName = texts.bankName.trim() || name;
+  const card = texts.bankCard.replace(/\s/g, "");
 
   if (!name) return toast("请填写姓名");
   if (!/^1[3-9]\d{9}$/.test(phone)) return toast("请填写正确的 11 位手机号");
@@ -521,7 +577,7 @@ function submitApply(){
   if (form.type !== "自有" && !form.team) return toast("外包 / 临时工请选择所属施工队");
   if (!bankName) return toast("请填写银行卡户名");
   if (!/^\d{16,19}$/.test(card)) return toast("银行卡号应为 16–19 位数字");
-  const bank = $("fBank").value.trim();
+  const bank = texts.bank.trim();
 
   const dup = REQS.find(r => r.idCard && r.idCard.toUpperCase() === idc.toUpperCase());
   if (dup) {
@@ -548,8 +604,9 @@ function submitApply(){
 
 function resetForm(){
   form.trade = ""; form.type = "自有"; form.team = ""; form.photos = [];
-  $("fName").value = ""; $("fPhone").value = ""; $("fIdCard").value = "";
-  $("fBankName").value = ""; $("fBankCard").value = ""; $("fBank").value = ""; $("fRemark").value = "";
+  Object.keys(texts).forEach(k => texts[k] = "");
+  renderTexts();
+  $("fRemark").value = "";
   $("vTrade").textContent = "请选择工种"; $("vTrade").classList.add("ph");
   $("vTeam").textContent = "请选择所属施工队"; $("vTeam").classList.add("ph");
  
@@ -681,29 +738,21 @@ function reApply(){
   const r = curDetail;
   closeDetail();
   switchTab("apply");
-  $("fName").value = r.name;
-  $("fPhone").value = r.phone;
-  $("fIdCard").value = r.idCard;
-  $("fBankName").value = r.bankName;
-  $("fBankCard").value = r.bankCard;
+  texts.name = r.name; texts.phone = r.phone; texts.idCard = r.idCard;
+  texts.bankName = r.bankName; texts.bankCard = r.bankCard;
+  renderTexts();
   form.dept = r.dept; $("vDept").textContent = r.dept; $("fFlowDept").textContent = r.dept;
   form.trade = r.trade; $("vTrade").textContent = r.trade; $("vTrade").classList.remove("ph");
   form.type = r.type;
   document.querySelectorAll("#paneApply .t-chip").forEach(o => o.classList.toggle("on", o.dataset.t === r.type));
   setType(document.querySelector(`#paneApply .t-chip[data-t="${r.type}"]`));
   if (r.team) { form.team = r.team; $("vTeam").textContent = r.team; $("vTeam").classList.remove("ph"); }
-  if (r.bank) $("fBank").value = r.bank;
+  if (r.bank) { texts.bank = r.bank; renderTexts(); }
   toast("已带出原申请内容，修改后重新提交");
 }
 
-// 手机号 / 卡号输入格式化
-$("fBankCard").addEventListener("input", e => {
-  const v = e.target.value.replace(/\D/g, "").slice(0, 19);
-  e.target.value = v.replace(/(\d{4})(?=\d)/g, "$1 ");
-});
-$("fPhone").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 11); });
-
 renderPhotos();
+renderTexts();
 renderList();
 </script>
 </body>

@@ -123,9 +123,15 @@
   .date-pill.active { background: #2b7cff; border-color: #2b7cff; }
   .date-pill.active .d, .date-pill.active .w { color: #fff; }
   .date-pill.past .d, .date-pill.past .w { color: #aaa; }
-  .date-pill.empty .d::after {
+  /* 灰点：这天没排计划；橙点：已排但还没发布 */
+  .date-pill.noplan .d::after {
+    content: " ·"; color: #97a1b1;
+  }
+  .date-pill.unpub .d::after {
     content: " ·"; color: #f59e0b;
   }
+  .date-pill.active.noplan .d::after { color: rgba(255,255,255,.6); }
+  .date-pill.active.unpub .d::after { color: #ffd166; }
 
   /* project / task cards */
   .project-card {
@@ -176,6 +182,55 @@
   .subcontract .pick-row:last-child { border-bottom: none; }
   .subcontract .pick-row > *:nth-child(2) { margin-left: auto; max-width: 68%; text-align: right; }
   .subcontract .pick-row .pick-val { margin-left: auto; }
+  /* 负责人 / 队长 合成一排 */
+  .subcontract .pick-pair { display: flex; border-bottom: 1px solid #f4f6f9; }
+  .subcontract .pick-pair:last-child { border-bottom: none; }
+  .subcontract .pick-half {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 3px;
+    padding: 9px 12px; cursor: pointer;
+  }
+  .subcontract .pick-half + .pick-half { border-left: 1px solid #f2f4f7; }
+  .subcontract .pick-half:active { background: #eef4ff; }
+  .subcontract .pick-half .label { color: #888; flex: none; }
+  .subcontract .pick-half .v {
+    margin-left: auto; min-width: 0; max-width: 66%; text-align: right;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #222; font-weight: 400;
+  }
+  .subcontract .pick-half .v.pick-val { color: #2b7cff; }
+  /* 车辆 / 工具（卡片里可直接点改） */
+  .ct-pair {
+    display: flex; margin-top: 8px; border: 1px solid #eef1f5;
+    border-radius: 9px; background: #fafbfc; overflow: hidden;
+  }
+  .ct-pair .ct-half {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 3px;
+    padding: 8px 10px; font-size: 12px; cursor: pointer;
+  }
+  .ct-pair .ct-half + .ct-half { border-left: 1px solid #eef1f5; }
+  .ct-pair .ct-half:active { background: #eef4ff; }
+  .ct-pair .label { color: #999; flex: none; }
+  .ct-pair .v {
+    margin-left: auto; min-width: 0; max-width: 70%; text-align: right;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #222; font-weight: 600;
+  }
+  .ct-pair .v.none { color: #2b7cff; font-weight: 400; }
+  /* 任务表单里负责人 / 队长 也合成一排 */
+  .crew-pair {
+    display: flex; background: #fafbfc; border-radius: 9px;
+    margin-bottom: 5px; overflow: hidden;
+  }
+  .crew-half {
+    flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px;
+    padding: 9px 11px; cursor: pointer;
+  }
+  .crew-half + .crew-half { border-left: 1px solid #eceff3; }
+  .crew-half:active { background: #eef4ff; }
+  .crew-half .label { font-size: 13px; color: #999; flex: none; }
+  .crew-half .v {
+    margin-left: auto; min-width: 0; max-width: 66%; text-align: right;
+    font-size: 13px; color: #222; font-weight: 400; line-height: 1.45;
+  }
+  .crew-half .v.none { color: #2b7cff; }
   /* 机械申请进度 */
   .mech-line {
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
@@ -454,6 +509,39 @@
   .pick-row:active { background: #eef4ff; }
   .pick-row .pick-val { color: #2b7cff; }
   .subcontract .pick-row .label { color: #888; flex: none; }
+  /* ===== 添加任务表单（紧凑排版） ===== */
+  #taskSheet .sheet-body { padding: 10px 14px 4px; }
+  .f-block { margin-bottom: 9px; }
+  .f-label { font-size: 12px; color: #8a8f99; margin-bottom: 4px; line-height: 1.35; }
+  .f-label .must { color: #e23b3b; margin-right: 3px; }
+  .f-input, .f-textarea {
+    width: 100%; border: 1px solid #e3e7ed; border-radius: 9px;
+    font-size: 13.5px; color: #222; background: #fff; outline: none;
+    box-sizing: border-box; font-family: inherit;
+  }
+  .f-input { height: 38px; padding: 0 11px; }
+  .f-input[readonly] { background: #fafbfc; }
+  .f-textarea { height: 56px; padding: 7px 11px; line-height: 1.45; resize: none; }
+  .f-risk { display: flex; gap: 6px; }
+  .f-risk > div {
+    flex: 1; height: 29px; line-height: 27px; text-align: center;
+    border: 1px solid #e3e7ed; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500; cursor: pointer;
+    background: #fff; color: #333; box-sizing: border-box;
+  }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .f-chip {
+    font-size: 11.5px; background: #eef4ff; color: #2b7cff;
+    padding: 3px 9px; border-radius: 11px; cursor: pointer; white-space: nowrap;
+  }
+  /* 车辆 / 工具 弹窗里的历史项 */
+  .hist-chip {
+    font-size: 12px; padding: 5px 11px; border-radius: 14px;
+    background: #f2f4f7; color: #5b6472; border: 1px solid transparent;
+    cursor: pointer; white-space: nowrap;
+  }
+  .hist-chip.on { background: #e8f1ff; color: #1b5fd0; border-color: #bcd7ff; font-weight: 600; }
+  .hist-chip.on::after { content: " ✓"; font-size: 10px; }
 </style>
 </head>
 <body>
@@ -594,56 +682,55 @@
         <div class="x" onclick="closeTaskSheet()">×</div>
       </div>
       <div class="sheet-body">
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;"><span style="color:#e23b3b;">*</span> 项目（选一次，本页多条任务都归这个项目）</div>
-          <input id="fProject" placeholder="点击选择项目" readonly onclick="openProjPicker()"
-            style="width:100%;height:44px;border:1px solid #e0e3e8;border-radius:10px;padding:0 12px;font-size:15px;background:#fafbfc;box-sizing:border-box;color:#222;">
+        <div class="f-block">
+          <div class="f-label"><span class="must">*</span>项目（选一次，本页多条任务都归这个项目）</div>
+          <input id="fProject" class="f-input" placeholder="点击选择项目" readonly onclick="openProjPicker()">
         </div>
-        <div id="pendingTaskBox" style="display:none;margin-bottom:12px;">
-          <div style="font-size:12px;color:#888;margin-bottom:6px;">本页已添加 <b id="pendingTaskCount" style="color:#2b7cff;">0</b> 条任务（同一项目）</div>
+        <div id="pendingTaskBox" style="display:none;margin-bottom:9px;">
+          <div style="font-size:11.5px;color:#8a8f99;margin-bottom:5px;">本页已添加 <b id="pendingTaskCount" style="color:#2b7cff;">0</b> 条任务（同一项目）</div>
           <div id="pendingTaskList"></div>
         </div>
-        <div id="nextTaskLabel" style="display:none;font-size:12px;color:#888;margin:-4px 0 10px;padding-top:9px;border-top:1px dashed #eceff3;">正在填写下一条任务</div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;"><span style="color:#e23b3b;">*</span> 作业内容</div>
-          <input id="fTaskName" placeholder="如：放线、立杆、基础开挖"
-            style="width:100%;height:44px;border:1px solid #e0e3e8;border-radius:10px;padding:0 12px;font-size:15px;box-sizing:border-box;">
-          <div id="taskHistory" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+        <div id="nextTaskLabel" style="display:none;font-size:11.5px;color:#8a8f99;margin:-2px 0 8px;padding-top:8px;border-top:1px dashed #eceff3;">正在填写下一条任务</div>
+        <div class="f-block">
+          <div class="f-label"><span class="must">*</span>作业内容</div>
+          <input id="fTaskName" class="f-input" placeholder="如：放线、立杆、基础开挖">
+          <div id="taskHistory" class="f-chips"></div>
         </div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">风险等级</div>
-          <div style="display:flex;gap:8px;" id="fRisk">
-            <div data-r="I" onclick="pickRisk5(this)" style="flex:1;height:36px;line-height:36px;text-align:center;border:1px solid #e0e3e8;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#333;">I</div>
-            <div data-r="II" onclick="pickRisk5(this)" style="flex:1;height:36px;line-height:36px;text-align:center;border:1px solid #e0e3e8;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#333;">II</div>
-            <div data-r="III" onclick="pickRisk5(this)" style="flex:1;height:36px;line-height:36px;text-align:center;border:1px solid #e0e3e8;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#333;">III</div>
-            <div data-r="IV" onclick="pickRisk5(this)" style="flex:1;height:36px;line-height:36px;text-align:center;border:1px solid #e0e3e8;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#333;">IV</div>
-            <div data-r="V" onclick="pickRisk5(this)" style="flex:1;height:36px;line-height:36px;text-align:center;border:1px solid #e0e3e8;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;background:#fff;color:#333;">V</div>
+        <div class="f-block">
+          <div class="f-label">风险等级</div>
+          <div class="f-risk" id="fRisk">
+            <div data-r="I" onclick="pickRisk5(this)">I</div>
+            <div data-r="II" onclick="pickRisk5(this)">II</div>
+            <div data-r="III" onclick="pickRisk5(this)">III</div>
+            <div data-r="IV" onclick="pickRisk5(this)">IV</div>
+            <div data-r="V" onclick="pickRisk5(this)">V</div>
           </div>
         </div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">注意事项</div>
-          <textarea id="fTaskReq" placeholder="如：戴好安全带，注意邻近带电体"
-            style="width:100%;height:76px;border:1px solid #e0e3e8;border-radius:10px;padding:10px 12px;font-size:15px;box-sizing:border-box;resize:none;font-family:inherit;"></textarea>
+        <div class="f-block">
+          <div class="f-label">注意事项</div>
+          <textarea id="fTaskReq" class="f-textarea" placeholder="如：戴好安全带，注意邻近带电体"></textarea>
         </div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">作业地点（杆塔号 / 桩号 / 楼栋号）</div>
-          <input id="fTaskLoc" placeholder="如：#3-#5 杆塔"
-            style="width:100%;height:44px;border:1px solid #e0e3e8;border-radius:10px;padding:0 12px;font-size:15px;box-sizing:border-box;">
+        <div class="f-block">
+          <div class="f-label">作业地点（杆塔号 / 桩号 / 楼栋号）</div>
+          <input id="fTaskLoc" class="f-input" placeholder="如：#3-#5 杆塔">
         </div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">车辆</div>
-          <input id="fCars" placeholder="点击选择车辆" readonly onclick="openCarPick()"
-            style="width:100%;height:44px;border:1px solid #e0e3e8;border-radius:10px;padding:0 12px;font-size:15px;background:#fafbfc;box-sizing:border-box;color:#222;">
+        <div class="f-block">
+          <div class="f-label">车辆</div>
+          <input id="fCars" class="f-input" placeholder="点击填写车辆" readonly onclick="openTextInput('car')">
         </div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;">机械安排（选类型 + 台数，每台单独安排负责人）</div>
+        <div class="f-block">
+          <div class="f-label">工具</div>
+          <input id="fTools" class="f-input" placeholder="点击填写工具" readonly onclick="openTextInput('tool')">
+        </div>
+        <div class="f-block">
+          <div class="f-label">机械安排（选类型 + 台数，每台单独安排负责人）</div>
           <div id="machList"></div>
-          <div style="margin-top:8px;">
-            <button class="btn-ghost" style="width:100%;height:38px;font-size:13px;" onclick="openMachTypePick()">选择机械（选数量）</button>
+          <div style="margin-top:7px;">
+            <button class="btn-ghost" style="width:100%;height:34px;font-size:12.5px;" onclick="openMachTypePick()">选择机械（选数量）</button>
           </div>
         </div>
-        <div style="margin-bottom:16px;">
-          <div style="font-size:13px;color:#888;margin-bottom:6px;" id="peopleLabel">参与人员</div>
+        <div class="f-block" style="margin-bottom:12px;">
+          <div class="f-label" id="peopleLabel">参与人员</div>
           <div id="taskCrew"></div>
           <input id="fPeople" type="hidden">
         </div>
@@ -682,18 +769,27 @@
       <div class="cs-tip">可多选，点右上角「完成」保存</div>
     </div>
 
-    <!-- ========== 车辆选择 浮层 ========== -->
-    <div class="mask" id="carMask" style="z-index:60;" onclick="closeCarPick()"></div>
-    <div class="card-sheet" id="carSheet" style="z-index:63;">
+    <!-- ========== 手填文本 浮层（车辆 / 工具） ========== -->
+    <div class="mask" id="txtMask" style="z-index:70;" onclick="closeTextInput()"></div>
+    <div class="card-sheet" id="txtSheet" style="z-index:74;max-height:none;">
       <div class="cs-head">
-        <div class="t">选择车辆（可多选）</div>
-        <div class="x" onclick="confirmCarPick()">完成</div>
+        <div class="t" id="txtTitle">填写车辆</div>
+        <div class="x" onclick="closeTextInput()">关闭</div>
       </div>
-      <div class="cs-search">
-        <input id="carSearch" placeholder="输入车牌 / 车型 / 驾驶员搜索" oninput="renderCarList()">
+      <div style="padding:0 16px 6px;">
+        <input id="txtInput" placeholder="请输入"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();confirmTextInput();}"
+          oninput="renderTextHistory()"
+          style="width:100%;height:44px;border:1px solid #e0e3e8;border-radius:10px;padding:0 12px;font-size:15px;box-sizing:border-box;outline:none;">
       </div>
-      <div class="cs-list" id="carList"></div>
-      <div class="cs-tip">可多选，点右上角「完成」保存</div>
+      <div style="padding:0 16px 2px;">
+        <div style="font-size:11px;color:#98a2b3;margin:2px 0 7px;">历史填写（点一下加入，再点移除，也可直接手输）</div>
+        <div id="txtHist" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div style="display:flex;gap:10px;padding:10px 16px 16px;">
+        <button class="btn-ghost" style="flex:1;height:46px;font-size:15px;" onclick="closeTextInput()">取消</button>
+        <button class="btn-primary" style="flex:1;height:46px;margin:0;" onclick="confirmTextInput()">确定</button>
+      </div>
     </div>
 
     <!-- ========== 选择已安排的机械 浮层 ========== -->
@@ -859,7 +955,7 @@ let TASK_HISTORY = ["放线","立杆","架线","顶管","基础开挖","装表�
 function renderTaskHistory(){
   const el = document.getElementById("taskHistory");
   if (!el) return;
-  el.innerHTML = TASK_HISTORY.map(t=>`<span onclick="document.getElementById('fTaskName').value='${t}'" style="font-size:12px;background:#eef4ff;color:#2b7cff;padding:4px 10px;border-radius:12px;cursor:pointer;white-space:nowrap;">${t}</span>`).join("");
+  el.innerHTML = TASK_HISTORY.map(t=>`<span class="f-chip" onclick="document.getElementById('fTaskName').value='${t}'">${t}</span>`).join("");
 }
 // ===== 项目库 =====
 const PROJECT_LIB = [
@@ -952,18 +1048,21 @@ const PLANS = {
   // 本周其他天故意留空：由周计划自动带出（默认未发布，可改）
 };
 
-// ===== 周计划粗排结果（本周每天排了哪些项目的哪些任务）=====
+// ===== 周计划粗排结果（按星期几排：0=周日 … 6=周六）=====
 // 周计划只排到：项目、任务、风险、注意事项、负责人、技工总数、副工总数、车辆、机械
-const WEEK_ROUGH = {
+// 用「星期几」作键，保证不管哪天打开原型，明天、后天都能从周计划带出对应那天的安排
+const WEEK_ROUGH_WD = {
   // 周一
-  [wk(0)]: [
+  1: [
     { proj: "郴州市湘南物流园屋顶分布式光伏及充电桩项目", task: "放线", risk: "IV", req: "戴好安全带，注意邻近带电体",
       leader: "张三", techTotal: 12, helperTotal: 4, car: "湘L·D1234", machine: "吊车1台、挖机1台" },
+    { proj: "10kV 白露塘线迁改工程", task: "电杆组立", risk: "III", req: "立杆前确认坑深，杆下禁止站人",
+      leader: "陈立军", techTotal: 6, helperTotal: 3, car: "湘L·D1234", machine: "吊车1台" },
     { proj: "苏仙区小区供配电改造工程", task: "装表接电", risk: "I", req: "接电前确认停电措施",
       leader: "刘建国", techTotal: 4, helperTotal: 2, car: "湘L·T5678", machine: "无" }
   ],
   // 周二
-  [wk(1)]: [
+  2: [
     { proj: "高速杆迁瓦窑坪项目", task: "基础开挖、砌井", risk: "I", req: "注意基坑坍塌",
       leader: "张三", techTotal: 4, helperTotal: 2, car: "", machine: "无" },
     { proj: "园垄线 10kV 线路架设工程", task: "立杆", risk: "III", req: "立杆前确认基础强度，坑边禁止站人",
@@ -972,7 +1071,7 @@ const WEEK_ROUGH = {
       leader: "周国华", techTotal: 5, helperTotal: 2, car: "湘L·A2233", machine: "无" }
   ],
   // 周三
-  [wk(2)]: [
+  3: [
     { proj: "珠东线电缆通道改造", task: "顶管", risk: "IV", req: "注意基坑防护，作业前通风检测",
       leader: "陈立军", techTotal: 4, helperTotal: 1, car: "湘L·T5678", machine: "顶管机1台" },
     { proj: "北湖区10kV增容改造", task: "变压器更换", risk: "III", req: "吊装区域设围栏，禁止无关人员进入",
@@ -981,15 +1080,23 @@ const WEEK_ROUGH = {
       leader: "刘建国", techTotal: 4, helperTotal: 1, car: "湘L·A2233", machine: "无" }
   ],
   // 周四
-  [wk(3)]: [
+  4: [
     { proj: "10kV 白露塘线迁改工程", task: "架线", risk: "II", req: "架线时注意跨越带电线路",
       leader: "黄志远", techTotal: 8, helperTotal: 3, car: "湘L·D1234", machine: "无" },
     { proj: "安仁农网巩固提升工程", task: "巡视", risk: "I", req: "巡视线路时注意交通与防蛇",
       leader: "周国华", techTotal: 3, helperTotal: 1, car: "", machine: "无" }
   ],
-  // 周五（今天）已有日计划，不再带出
+  // 周五
+  5: [
+    { proj: "园垄线 10kV 线路架设工程", task: "架线", risk: "III", req: "跨越处设专人看护，注意带电体距离",
+      leader: "黄志远", techTotal: 9, helperTotal: 4, car: "湘L·D1234", machine: "吊车1台、挖机1台" },
+    { proj: "临武变电站扩建配套工程", task: "站内设备安装", risk: "II", req: "设备就位后及时固定，防止倾倒",
+      leader: "陈立军", techTotal: 6, helperTotal: 2, car: "湘L·B5678", machine: "吊车1台" },
+    { proj: "嘉禾县工业园区双电源工程", task: "高压柜安装", risk: "II", req: "柜体就位前核对编号与图纸",
+      leader: "周国华", techTotal: 5, helperTotal: 2, car: "湘L·A2233", machine: "无" }
+  ],
   // 周六
-  [wk(5)]: [
+  6: [
     { proj: "汝城风电送出线路工程", task: "组塔", risk: "III", req: "高空作业系好安全带，地面设警戒",
       leader: "何文波", techTotal: 10, helperTotal: 4, car: "湘L·D1234", machine: "吊车1台" },
     { proj: "临武变电站扩建配套工程", task: "电缆敷设", risk: "II", req: "电缆盘支架稳固，防挤压",
@@ -997,8 +1104,40 @@ const WEEK_ROUGH = {
     { proj: "宜章台区改造项目", task: "低电压治理", risk: "II", req: "作业前确认用户停电告知已到位",
       leader: "周国华", techTotal: 5, helperTotal: 2, car: "湘L·A2233", machine: "无" }
   ],
-  // 周日：周计划没排任务（演示「本周计划这天没有安排任务」空态）
+  // 周日
+  0: [
+    { proj: "郴州市湘南物流园屋顶分布式光伏及充电桩项目", task: "支架安装", risk: "II", req: "屋面作业系好安全带，做好临边防护",
+      leader: "张三", techTotal: 8, helperTotal: 3, car: "湘L·D1234", machine: "吊车1台" },
+    { proj: "高速杆迁瓦窑坪项目", task: "基坑回填、夯实", risk: "I", req: "回填分层夯实，坑边禁止站人",
+      leader: "李志强", techTotal: 4, helperTotal: 2, car: "", machine: "挖机1台" },
+    { proj: "苏仙区小区供配电改造工程", task: "表箱更换", risk: "II", req: "更换前做好停电与验电",
+      leader: "周国华", techTotal: 5, helperTotal: 2, car: "湘L·T5678", machine: "无" }
+  ]
 };
+
+// 日期键（M/D）→ 星期几
+function keyWeekday(key) {
+    const p = String(key).split("/");
+    const base = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+    const d = new Date(TODAY.getFullYear(), (+p[0]) - 1, +p[1]);
+    const diff = Math.round((d - base) / 86400000);
+    if (diff < -180) d.setFullYear(d.getFullYear() + 1);
+    if (diff > 180) d.setFullYear(d.getFullYear() - 1);
+    return d.getDay();
+}
+function weekRoughOf(key) { return WEEK_ROUGH_WD[keyWeekday(key)] || null; }
+// 明天、后天：不区分是否跨周，一律按周计划带出
+function isNearFuture(key) { return key === mOf(1) || key === mOf(2); }
+// 日期键相对「今天」的天数偏移（处理跨年边界）
+function dayOffsetOf(key) {
+  const p = String(key).split("/");
+  const base = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+  let d = new Date(TODAY.getFullYear(), (+p[0]) - 1, +p[1]);
+  let diff = Math.round((d - base) / 86400000);
+  if (diff < -180) { d = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()); diff = Math.round((d - base) / 86400000); }
+  if (diff > 180) { d = new Date(d.getFullYear() - 1, d.getMonth(), d.getDate()); diff = Math.round((d - base) / 86400000); }
+  return diff;
+}
 
 // ===== 作业组（一个部门按专业分组，各组独立做日计划、独立审批）=====
 const GROUPS = [
@@ -1056,12 +1195,15 @@ PLAN_STATUS[mOf(0) + "|yx"] = "draft";
   // 宜章「装表接电」故意不给申请，演示可「申请机械」
 })();
 
-// 本周内的某天还没排过 => 用周计划粗排自动生成一份未发布的日计划（人员待细化）
-function inheritFromWeek() {
-  if (!inThisWeek(currentDate)) return false;      // 只在本周（周一~周日）生效
-  const plan = PLANS[currentDate];
+// 某天还没排过 => 用周计划粗排自动生成一份未发布的日计划（人员待细化）
+// 明天、后天任何时候都从周计划带出；本周内其他天同理；大后天不自动带出，默认空白从 0 创建
+function inheritFromWeek(key) {
+  key = key || currentDate;
+  if (dayOffsetOf(key) === 3) return false;   // 大后天：不带周计划，默认无任务
+  if (!inThisWeek(key) && !isNearFuture(key)) return false;   // 只处理本周内 + 明天/后天
+  const plan = PLANS[key];
   if (plan && plan.length) return false;           // 已排过，以日计划为准（不再覆盖）
-  const rough = WEEK_ROUGH[currentDate];
+  const rough = weekRoughOf(key);
   if (!rough || !rough.length) return false;
   const byCode = {};
   rough.forEach(r => {
@@ -1080,11 +1222,16 @@ function inheritFromWeek() {
       leaders: r.leader ? [r.leader] : [], captains: [], workers: [], helpers: []
     });
   });
-  PLANS[currentDate] = Object.keys(byCode).map(c => byCode[c]);
-  const gids = [...new Set(PLANS[currentDate].map(projGroup))];
-  gids.forEach(g => setPlanStatus(currentDate, g, "draft"));   // 默认未发布
-  PLANS[currentDate]._fromWeek = true;   // 标记：这份是周计划带下来的
+  PLANS[key] = Object.keys(byCode).map(c => byCode[c]);
+  const gids = [...new Set(PLANS[key].map(projGroup))];
+  gids.forEach(g => setPlanStatus(key, g, "draft"));     // 默认未发布
+  PLANS[key]._fromWeek = true;   // 标记：这份是周计划带下来的
   return true;
+}
+// 打开即预生成明天、后天，日期条与计数立刻有值
+function preloadNearFuture() {
+  inheritFromWeek(mOf(1));
+  inheritFromWeek(mOf(2));
 }
 
 // ===== 机械申请联动（日计划 ↔ 机械申请 ↔ 机械安排）=====
@@ -1357,15 +1504,20 @@ function renderDateStrip() {
       <div class="d" style="color:#2b7cff;">››</div><div class="w" style="color:#2b7cff;">本周</div>
     </div>`;
   }
-  const todayIdx = DATES.findIndex(x => x.m === currentDate);
+  const todayIdx = DATES.findIndex(x => x.m === mOf(0));   // 标签固定以「本机今天」为基准
   const REL = { 0: "今天", 1: "明天", 2: "后天", 3: "大后天" };
   DATES.forEach((d, idx) => {
     if (!showHistory && d.past) return;
     const hasPlan = (currentGroup === "all" ? (PLANS[d.m] || []).length : planOfGroup(d.m, currentGroup).length) || (draft && draft.date === d.m);
+    // 「点」= 这天还没有发布：没计划，或从周计划带出但未发布
+    const gids = currentGroup === "all" ? GROUPS.map(g => g.id) : [currentGroup];
+    const allPublished = hasPlan && !(draft && draft.date === d.m) && gids.every(g => planStatusOf(d.m, g) === "published");
+    const unpub = !d.past && (hasPlan || (draft && draft.date === d.m)) && !allPublished;
     const cls = [];
     if (d.m === currentDate) cls.push("active");
     if (d.past) cls.push("past");
-    if (!hasPlan && !d.past) cls.push("empty");
+    if (!d.past && !hasPlan) cls.push("noplan");
+    if (unpub) cls.push("unpub");
     const off = todayIdx >= 0 ? idx - todayIdx : -99;
     const label = (off >= 0 && off <= 3) ? REL[off] : d.m;
     html += `<div class="date-pill ${cls.join(' ')}" data-d="${d.m}">
@@ -1535,13 +1687,13 @@ function renderHome() {
 
   // 本组当天没有计划
   if (!plan.length) {
-    const noWeekTask = inThisWeek(currentDate) && !WEEK_ROUGH[currentDate];
+    const noWeekTask = !weekRoughOf(currentDate) && (inThisWeek(currentDate) || isNearFuture(currentDate));
     list.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon">📋</div>
         <h3>${gName(currentGroup)}还没排日计划</h3>
         <p>${noWeekTask ? "本周计划这天没有安排任务，<br>可直接手动新建一份。" : "点下面按钮新建一份，<br>安排当天的项目和作业任务。"}</p>
-        <button class="btn-primary" onclick="openNew('${currentDate}')" style="margin-bottom:10px;">+ 新建${gName(currentGroup)}日计划</button>
+        <button class="btn-primary" onclick="openNew('${currentDate}')" style="margin-bottom:10px;">+ 新建日计划</button>
       </div>`;
     bottom.innerHTML = "";
     bottom.style.display = "none";
@@ -1550,9 +1702,13 @@ function renderHome() {
 
   const editable = !meta.past && (homeEditing || isDraft);
   let tipBar = "";
-  if (isDraft && PLANS[currentDate] && PLANS[currentDate]._fromWeek) {
-    tipBar += `<div style="margin:12px 12px 0;background:#fff8e6;border:1px solid #ffe1a8;border-radius:10px;padding:10px 12px;font-size:12px;color:#9a6a00;line-height:1.7;">
-      本日任务已按<b>周计划</b>自动带出，还未发布。<br>请补充：机械安排、队长、具体技工和副工。</div>`;
+  if (isDraft) {
+    const fromWeek = !!(PLANS[currentDate] && PLANS[currentDate]._fromWeek);
+    tipBar += fromWeek
+      ? `<div style="margin:8px 12px 0;background:#fff8e6;border:1px solid #ffe1a8;border-radius:8px;padding:5px 10px;font-size:11.5px;color:#9a6a00;line-height:1.45;">
+      本日任务已按<b>周计划</b>自动带出，还未发布。</div>`
+      : `<div style="margin:8px 12px 0;background:#eef4ff;border:1px solid #c8ddff;border-radius:8px;padding:5px 10px;font-size:11.5px;color:#1b5fd0;line-height:1.45;">
+      本日计划<b>还未发布</b>，补充完成后提交审核。</div>`;
   }
   list.innerHTML = tipBar + renderProjectsHTML(plan, editable);
 
@@ -1598,6 +1754,7 @@ function exitEditMode(save) {
 
 function personRow(editable, code, ti, si, role, label, value) {
   const arr = value || [];
+  // 只读：列出名单
   if (!editable) return `<div><span class="label">${label}：</span>${arr.length ? `<span style="color:#222;font-weight:400;">${arr.join("、")}</span>` : "—"}</div>`;
   const v = arr.length ? `<span style="color:#222;font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
   return `<div class="pick-row" onclick="openPickerFromHome('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
@@ -1636,6 +1793,29 @@ function taskStats(t) {
 }
 
 // 人员跟着机械走：一台机械一组人（负责人/队长/技工/副工）
+// 负责人 / 队长 合成一排（两个半栏都能点开选人）
+function shortCrew(arr) {
+  if (!arr || !arr.length) return "";
+  return arr.length <= 2 ? arr.join("、") : (arr.slice(0, 2).join("、") + " +" + (arr.length - 2));
+}
+function personPairHTML(code, ti, si, obj) {
+  const half = (role, label, arr) => {
+    const v = (arr && arr.length)
+      ? `<span class="v">${shortCrew(arr)}</span>`
+      : `<span class="v pick-val">点此选择 ›</span>`;
+    return `<div class="pick-half" onclick="openPickerFromHome('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
+  };
+  return `<div class="pick-pair">${half("leaders", "负责人", obj.leaders)}${half("captains", "队长", obj.captains)}</div>`;
+}
+// 只读版：负责人 / 队长 也合成一排（名字长可换行）
+function personPairPlainHTML(obj) {
+  const half = (label, arr) => {
+    const txt = (arr && arr.length) ? arr.join("、") : "—";
+    return `<div class="pick-half" style="cursor:default;"><span class="label">${label}：</span><span class="v" style="white-space:normal;line-height:1.5;">${txt}</span></div>`;
+  };
+  return `<div class="pick-pair">${half("负责人", obj.leaders)}${half("队长", obj.captains)}</div>`;
+}
+
 function renderUnitsHTML(editable, code, ti, t) {
   let html = "";
   const subs = t.subs || [];
@@ -1646,16 +1826,14 @@ function renderUnitsHTML(editable, code, ti, t) {
         <div class="row1"><span class="label">机械：</span><b>${s.type || "机械"}</b>${s.plate ? `　<span class="label">车/机牌：</span>${s.plate}` : ""}
           ${editable ? `<span onclick="delSubFromHome('${code}',${ti},${si})" style="color:#ef4444;font-size:11px;cursor:pointer;float:right;">删除</span>` : ""}
         </div>
-        ${personRow(editable, code, ti, si, "leaders", "负责人", s.leaders)}
-        ${personRow(editable, code, ti, si, "captains", "队长", s.captains)}
+        ${editable ? personPairHTML(code, ti, si, s) : personPairPlainHTML(s)}
         ${personRow(editable, code, ti, si, "workers", "技工", s.workers)}
         ${personRow(editable, code, ti, si, "helpers", "副工", s.helpers)}
       </div>`;
     });
     if (hasFlat) html += `<div class="subcontract">
       <div class="row1"><span class="label">机械：</span><b>${t.machine || "无（人工作业）"}</b></div>
-      ${personRow(editable, code, ti, -1, "leaders", "负责人", t.leaders)}
-      ${personRow(editable, code, ti, -1, "captains", "队长", t.captains)}
+      ${editable ? personPairHTML(code, ti, -1, t) : personPairPlainHTML(t)}
       ${personRow(editable, code, ti, -1, "workers", "技工", t.workers)}
       ${personRow(editable, code, ti, -1, "helpers", "副工", t.helpers)}
     </div>`;
@@ -1664,8 +1842,7 @@ function renderUnitsHTML(editable, code, ti, t) {
       <div class="row1"><span class="label">机械：</span><b>${t.machine || (t.machineRef ? "待选择" : "无（人工作业）")}</b>
         ${(t.techRef || t.helperRef) ? `<span style="float:right;font-size:11px;color:#999;">周计划安排 技工${t.techRef || 0} · 副工${t.helperRef || 0}</span>` : ""}
       </div>
-      ${personRow(editable, code, ti, -1, "leaders", "负责人", t.leaders)}
-      ${personRow(editable, code, ti, -1, "captains", "队长", t.captains)}
+      ${editable ? personPairHTML(code, ti, -1, t) : personPairPlainHTML(t)}
       ${personRow(editable, code, ti, -1, "workers", "技工", t.workers)}
       ${personRow(editable, code, ti, -1, "helpers", "副工", t.helpers)}
     </div>`;
@@ -1680,6 +1857,15 @@ function renderUnitsDraftHTML(code, ti, t) {
     const v = arr.length ? `<span style="color:#222;font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
     return `<div class="pick-row" onclick="openPicker('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
   };
+  const pairRow = (si, obj) => {
+    const half = (role, label, arr) => {
+      const v = (arr && arr.length)
+        ? `<span class="v">${shortCrew(arr)}</span>`
+        : `<span class="v pick-val">点此选择 ›</span>`;
+      return `<div class="pick-half" onclick="openPicker('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
+    };
+    return `<div class="pick-pair">${half("leaders", "负责人", obj.leaders)}${half("captains", "队长", obj.captains)}</div>`;
+  };
   let html = "";
   const subs = t.subs || [];
   if (subs.length) {
@@ -1688,8 +1874,7 @@ function renderUnitsDraftHTML(code, ti, t) {
         <div class="row1"><span class="label">机械：</span><b>${s.type || "机械"}</b>${s.plate ? `<div style="font-size:12px;color:#999;margin-top:3px;">车/机牌：${s.plate}</div>` : ""}
           <span onclick="delSub('${code}',${ti},${si})" style="color:#ef4444;font-size:11px;cursor:pointer;float:right;">删除</span>
         </div>
-        ${row(si, "leaders", "负责人", s.leaders)}
-        ${row(si, "captains", "队长", s.captains)}
+        ${pairRow(si, s)}
         ${row(si, "workers", "技工", s.workers)}
         ${row(si, "helpers", "副工", s.helpers)}
       </div>`;
@@ -1699,8 +1884,7 @@ function renderUnitsDraftHTML(code, ti, t) {
       <div class="row1"><span class="label">机械：</span><b>${t.machine || (t.machineRef ? "待选择" : "无（人工作业）")}</b>
         ${(t.techRef || t.helperRef) ? `<span style="float:right;font-size:11px;color:#999;">周计划安排 技工${t.techRef || 0} · 副工${t.helperRef || 0}</span>` : ""}
       </div>
-      ${row(-1, "leaders", "负责人", t.leaders)}
-      ${row(-1, "captains", "队长", t.captains)}
+      ${pairRow(-1, t)}
       ${row(-1, "workers", "技工", t.workers)}
       ${row(-1, "helpers", "副工", t.helpers)}
     </div>`;
@@ -1730,6 +1914,7 @@ function renderProjectsHTML(plan, editable) {
           ${(!t.subs || !t.subs.length) && t.machineRef ? `<div style="font-size:11px;color:#999;background:#f6f8fb;border:1px dashed #dfe3e8;border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.6;">周计划机械：${t.machineRef}</div>` : ""}
           ${renderUnitsHTML(true, p.code, ti, t)}
           ${mechLineHTML(p.code, ti, t, true)}
+          ${carToolEditHTML(p.code, ti, t)}
           <div style="margin-top:8px;">
             <button class="btn-ghost" style="width:100%;height:38px;font-size:13px;" onclick="openMachTypePickHome('${p.code}',${ti})">选择机械（选数量）</button>
           </div>
@@ -1743,13 +1928,13 @@ function renderProjectsHTML(plan, editable) {
           <div style="line-height:1.7;">
             <span style="color:#999;">技工数：</span><b style="color:#222;font-weight:600;">${taskStats(t).w}</b>
             <span style="color:#999;margin-left:12px;">副工数：</span><b style="color:#222;font-weight:600;">${taskStats(t).h}</b>
-            <span class="task-toggle" style="float:right;">人员名单<span class="arrow"></span></span>
+            <span class="task-toggle" style="float:right;cursor:pointer;" onclick="event.stopPropagation();this.closest('.task-card').classList.toggle('expanded')">人员名单<span class="arrow"></span></span>
           </div>
           <div style="line-height:1.7;">
             <span style="color:#999;">机械：</span><b style="color:#222;font-weight:600;">${taskStats(t).mach}</b>
           </div>
           ${mechLineHTML(p.code, ti, t, false)}
-          ${(t.cars && t.cars.length) || t.car ? `<div style="line-height:1.7;"><span style="color:#999;">车辆：</span><b style="color:#222;font-weight:600;">${(t.cars && t.cars.length) ? t.cars.join("、") : t.car}</b></div>` : ""}
+          ${carToolHTML(t)}
         </div>
         <div class="task-detail">
         ${renderUnitsHTML(editable, p.code, ti, t)}
@@ -1774,7 +1959,7 @@ function addTaskToHome(code) {
   document.getElementById("fTaskReq").value = "";
   document.getElementById("fTaskLoc").value = "";
   document.getElementById("fProject").value = "";
-  loadMachines(null); loadCars(null); loadCrew(null);
+  loadMachines(null); loadCars(null); loadTools(null); loadCrew(null);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => o.classList.remove("on"));
   document.querySelector("#fRisk > div[data-r='I']").classList.add("on");
@@ -1794,7 +1979,7 @@ function addTaskToHomeNew() {
   document.getElementById("fTaskReq").value = "";
   document.getElementById("fTaskLoc").value = "";
   document.getElementById("fProject").value = lastProjName || "";
-  loadMachines(null); loadCars(null); loadCrew(null);
+  loadMachines(null); loadCars(null); loadTools(null); loadCrew(null);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => o.classList.remove("on"));
   document.querySelector("#fRisk > div[data-r='I']").classList.add("on");
@@ -1914,8 +2099,8 @@ function renderNewBody() {
         <div class="task-req"><span style="color:#999;">注意事项：</span><b style="color:#222;font-weight:600;">${t.req || "—"}</b></div>
         <div style="font-size:12px;color:#8a8f99;line-height:1.7;margin-top:4px;">
           ${(t.subs && t.subs.length) ? `机械 ${t.subs.length} 台 · ` : ""}技工 ${taskStats(t).w} 人 · 副工 ${taskStats(t).h} 人
-          ${((t.cars && t.cars.length) || t.car) ? `<br>车辆：${(t.cars && t.cars.length) ? t.cars.join("、") : t.car}` : ""}
         </div>
+        ${carToolHTML(t)}
         <div class="task-detail">`;
       html += renderUnitsDraftHTML(code, ti, t);
       html += mechLineHTML(code, ti, t, true);
@@ -1937,7 +2122,7 @@ function editTaskInDraft(code, ti) {
   document.getElementById("fTaskReq").value = t.req || "";
   document.getElementById("fTaskLoc").value = t.loc || "";
   document.getElementById("fProject").value = (draft.projNames && draft.projNames[code]) || (PROJECT_LIB.find(p=>p.code===code)||{}).name || "";
-  loadMachines(t); loadCars(t); loadCrew(t);
+  loadMachines(t); loadCars(t); loadTools(t); loadCrew(t);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => o.classList.toggle("on", o.dataset.r === t.risk));
   refreshRisk5();
@@ -1963,62 +2148,150 @@ let taskSheetCtx = null; // { projectCode }
 let editingTaskCtx = null; // { source:'plans'|'draft', code, taskIdx }
 let lastProjName = "";
 
-// ===== 任务里的车辆选择 =====
-let tempCars = [];          // ["皮卡 湘L·B5678", ...]
-let carPickSet = new Set();
+// ===== 任务里的车辆 / 工具（手填，弹窗输入） =====
+let tempCars = [];          // ["湘E·12345 皮卡", ...]
+let tempTools = [];         // ["紧线器2套", ...]
+let textField = null;       // 'car' | 'tool'
+function splitTextList(v) {
+  return String(v || "").split(/[、，,；;／/]+/).map(s => s.trim()).filter(Boolean);
+}
+// ===== 车辆 / 工具：历史填写，弹窗里可直选 =====
+const TEXT_SEED = {
+  car:  ["湘L·D1234 皮卡", "湘L·T5678 工程车", "湘L·E9012 面包车", "湘L·K3456 货车"],
+  tool: ["紧线器2套", "脚扣4副", "验电棒1支", "接地线1组", "安全带4条", "绝缘手套2副"]
+};
+let TEXT_HIST = { car: [], tool: [] };
+function rememberText(kind, list) {
+  const k = kind === "tool" ? "tool" : "car";
+  (list || []).forEach(v => {
+    if (TEXT_HIST[k].indexOf(v) < 0) TEXT_HIST[k].unshift(v);
+  });
+  TEXT_HIST[k] = TEXT_HIST[k].slice(0, 12);
+}
+function collectTextHistory(kind) {
+  const out = [];
+  const add = v => splitTextList(v).forEach(s => { if (out.indexOf(s) < 0) out.push(s); });
+  Object.keys(PLANS).forEach(key => (PLANS[key] || []).forEach(p => (p.tasks || []).forEach(t => {
+    if (kind === "car") { (t.cars || []).slice().forEach(add); add(t.car); }
+    else { (t.tools || []).slice().forEach(add); add(t.tool); }
+  })));
+  TEXT_HIST[kind].slice().forEach(add);
+  (TEXT_SEED[kind] || []).forEach(add);
+  return out.slice(0, 14);
+}
+function histKindNow() {
+  if (carToolCtx) return carToolCtx.kind;
+  return textField === "tool" ? "tool" : "car";
+}
+function renderTextHistory() {
+  const box = document.getElementById("txtHist");
+  const inp = document.getElementById("txtInput");
+  if (!box || !inp) return;
+  const kind = histKindNow();
+  const cur = splitTextList(inp.value);
+  box.innerHTML = collectTextHistory(kind)
+    .map(v => `<span class="hist-chip ${cur.indexOf(v) >= 0 ? "on" : ""}" onclick="toggleHistChip(this)">${v}</span>`)
+    .join("");
+}
+function toggleHistChip(el) {
+  const v = el.textContent.replace(/ ✓$/, "").trim();
+  const inp = document.getElementById("txtInput");
+  const cur = splitTextList(inp.value);
+  const i = cur.indexOf(v);
+  if (i >= 0) cur.splice(i, 1); else cur.push(v);
+  inp.value = cur.join("、");
+  renderTextHistory();
+}
 function renderCarField() {
   const el = document.getElementById("fCars");
   if (el) el.value = tempCars.join("、");
 }
+function renderToolField() {
+  const el = document.getElementById("fTools");
+  if (el) el.value = tempTools.join("、");
+}
 function loadCars(t) {
   tempCars = (t && t.cars && t.cars.length) ? t.cars.slice()
-    : ((t && t.car) ? t.car.split("、").filter(Boolean) : []);
+    : ((t && t.car) ? splitTextList(t.car) : []);
   renderCarField();
 }
-function openCarPick() {
-  carPickSet = new Set(tempCars);
-  const se = document.getElementById("carSearch");
-  if (se) se.value = "";
-  renderCarList();
-  openSheet("carMask", "carSheet");
+function loadTools(t) {
+  tempTools = (t && t.tools && t.tools.length) ? t.tools.slice()
+    : ((t && t.tool) ? splitTextList(t.tool) : []);
+  renderToolField();
 }
-function closeCarPick() { closeSheet("carMask", "carSheet"); }
-function renderCarList() {
-  const el = document.getElementById("carList");
-  if (!el) return;
-  const kw = ((document.getElementById("carSearch") || {}).value || "").trim();
-  const rows = VEHICLE_LIB.map((c, i) => ({ c: c, i: i })).filter(o => {
-    if (!kw) return true;
-    const c = o.c;
-    return c.name.indexOf(kw) >= 0 || c.plate.indexOf(kw) >= 0 || c.driver.indexOf(kw) >= 0;
-  });
-  if (!rows.length) {
-    el.innerHTML = `<div style="padding:30px;text-align:center;color:#999;">没有匹配的车辆</div>`;
+function openTextInput(kind) {
+  textField = kind;
+  const isCar = kind === "car";
+  document.getElementById("txtTitle").textContent = isCar ? "填写车辆" : "填写工具";
+  const inp = document.getElementById("txtInput");
+  inp.value = isCar ? tempCars.join("、") : tempTools.join("、");
+  inp.placeholder = isCar ? "如：湘E·12345 皮卡" : "如：紧线器2套、脚扣4副";
+  renderTextHistory();
+  openSheet("txtMask", "txtSheet");
+  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
+}
+function closeTextInput() {
+  closeSheet("txtMask", "txtSheet");
+  textField = null;
+  carToolCtx = null;
+}
+function confirmTextInput() {
+  const list = splitTextList(document.getElementById("txtInput").value);
+  if (carToolCtx) {
+    rememberText(carToolCtx.kind, list);
+    const p = planOfGroup(currentDate, currentGroup).find(x => x.code === carToolCtx.code);
+    const t = p && p.tasks ? p.tasks[carToolCtx.ti] : null;
+    if (t) {
+      if (carToolCtx.kind === "car") { t.cars = list.slice(); t.car = list.join("、"); }
+      else { t.tools = list.slice(); t.tool = list.join("、"); }
+    }
+    carToolCtx = null;
+    closeSheet("txtMask", "txtSheet");
+    renderHome();
+    toast("已更新，可继续补充其他内容");
     return;
   }
-  el.innerHTML = rows.map(o => {
-    const c = o.c, i = o.i;
-    const label = c.name + " " + c.plate;
-    const on = carPickSet.has(label);
-    return `<div onclick="toggleCar(${i})" style="padding:12px 10px;margin-bottom:4px;border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer;background:${on ? "#eef4ff" : "#fafbfc"};">
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:15px;font-weight:600;color:#222;">${c.name} <span style="font-size:11px;color:#999;font-weight:400;">${c.driver}</span></div>
-        <div style="font-size:12px;color:#999;margin-top:2px;">${c.plate}</div>
-      </div>
-      <span style="width:22px;height:22px;border-radius:50%;border:2px solid ${on ? "#2b7cff" : "#ccc"};background:${on ? "#2b7cff" : "#fff"};display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;">${on ? "✓" : ""}</span>
-    </div>`;
-  }).join("");
+  if (textField === "tool") { tempTools = list; renderToolField(); }
+  else { tempCars = list; renderCarField(); }
+  rememberText(textField, list);
+  closeTextInput();
 }
-function toggleCar(i) {
-  const c = VEHICLE_LIB[i];
-  const label = c.name + " " + c.plate;
-  if (carPickSet.has(label)) carPickSet.delete(label); else carPickSet.add(label);
-  renderCarList();
+// 列表里按“有值才显示”渲染车辆 / 工具
+function carToolHTML(t) {
+  const car = (t && t.cars && t.cars.length) ? t.cars.join("、") : ((t && t.car) || "");
+  const tool = (t && t.tools && t.tools.length) ? t.tools.join("、") : ((t && t.tool) || "");
+  let html = "";
+  if (car) html += `<div style="line-height:1.7;"><span style="color:#999;">车辆：</span><b style="color:#222;font-weight:600;">${car}</b></div>`;
+  if (tool) html += `<div style="line-height:1.7;"><span style="color:#999;">工具：</span><b style="color:#222;font-weight:600;">${tool}</b></div>`;
+  return html;
 }
-function confirmCarPick() {
-  tempCars = Array.from(carPickSet);
-  renderCarField();
-  closeCarPick();
+// 可编辑版（和新增任务一致：点开弹窗手填）
+function carToolEditHTML(code, ti, t) {
+  const car = (t.cars && t.cars.length) ? t.cars.join("、") : (t.car || "");
+  const tool = (t.tools && t.tools.length) ? t.tools.join("、") : (t.tool || "");
+  const half = (kind, label, v) =>
+    `<div class="ct-half" onclick="openCarToolEdit('${code}',${ti},'${kind}')"><span class="label">${label}：</span><span class="v ${v ? "" : "none"}">${v || "点此填写 ›"}</span></div>`;
+  return `<div class="ct-pair">${half("car", "车辆", car)}${half("tool", "工具", tool)}</div>`;
+}
+// 卡片里点车辆 / 工具 -> 弹窗手填
+let carToolCtx = null;
+function openCarToolEdit(code, ti, kind) {
+  const p = planOfGroup(currentDate, currentGroup).find(x => x.code === code);
+  const t = p && p.tasks ? p.tasks[ti] : null;
+  if (!t) return;
+  carToolCtx = { code: code, ti: ti, kind: kind };
+  const isCar = kind === "car";
+  const cur = isCar
+    ? ((t.cars && t.cars.length) ? t.cars.join("、") : (t.car || ""))
+    : ((t.tools && t.tools.length) ? t.tools.join("、") : (t.tool || ""));
+  document.getElementById("txtTitle").textContent = isCar ? "填写车辆" : "填写工具";
+  const inp = document.getElementById("txtInput");
+  inp.value = cur;
+  inp.placeholder = isCar ? "如：湘L·D1234、湘L·T5678" : "如：紧线器2套、脚扣4副";
+  renderTextHistory();
+  openSheet("txtMask", "txtSheet");
+  setTimeout(() => { try { inp.focus(); } catch (e) {} }, 60);
 }
 
 // 没有机械时，人员直接按任务安排（负责人/队长/技工/副工，可多选）
@@ -2026,8 +2299,18 @@ let tempCrew = { leaders: [], captains: [], workers: [], helpers: [] };
 function crewNames(arr) {
   return arr && arr.length ? (arr.join("、") + "（" + arr.length + "人）") : "";
 }
+function crewHalf(kind, label, val, idx) {
+  return `<div class="crew-half" onclick="openCrewPick(${idx},'${kind}')">
+      <span class="label">${label}</span>
+      <span class="v${val ? "" : " none"}">${val || "点此选择 ›"}</span>
+    </div>`;
+}
+// 负责人 + 队长 一排（idx=-1 表示按任务安排，>=0 表示某台机械）
+function crewPairHTML(idx, leaderVal, captainVal, extra) {
+  return `<div class="crew-pair"${extra ? ` style="${extra}"` : ""}>${crewHalf("leader", "负责人", leaderVal, idx)}${crewHalf("captain", "队长", captainVal, idx)}</div>`;
+}
 function taskCrewRow(kind, label, val) {
-  return `<div onclick="openCrewPick(-1,'${kind}')" style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:#fafbfc;border-radius:10px;margin-bottom:6px;cursor:pointer;">
+  return `<div onclick="openCrewPick(-1,'${kind}')" style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#fafbfc;border-radius:9px;margin-bottom:5px;cursor:pointer;">
       <span style="font-size:13px;color:#999;">${label}</span>
       <span style="font-size:13px;color:${val ? "#222" : "#2b7cff"};font-weight:400;max-width:66%;text-align:right;line-height:1.5;">${val || "点此选择 ›"}</span>
     </div>`;
@@ -2044,8 +2327,7 @@ function renderTaskCrew() {
     return;
   }
   el.innerHTML =
-    taskCrewRow("leader", "负责人", crewNames(tempCrew.leaders)) +
-    taskCrewRow("captain", "队长", crewNames(tempCrew.captains)) +
+    crewPairHTML(-1, crewNames(tempCrew.leaders), crewNames(tempCrew.captains)) +
     taskCrewRow("worker", "技工", crewNames(tempCrew.workers)) +
     taskCrewRow("helper", "副工", crewNames(tempCrew.helpers));
 }
@@ -2108,8 +2390,7 @@ function renderMachList() {
         <span onclick="removeMachine(${i})" style="color:#ef4444;font-size:12px;cursor:pointer;flex:none;">删除</span>
       </div>
       <div style="margin-top:6px;">
-        ${crewRow(i, "leader", "负责人", crewNames(m.leaders))}
-        ${crewRow(i, "captain", "队长", crewNames(m.captains))}
+        ${crewPairHTML(i, crewNames(m.leaders), crewNames(m.captains), "background:none;border-radius:0;border-bottom:1px dashed #eceff3;margin-bottom:0;")}
         ${crewRow(i, "worker", "技工", crewNames(m.workers))}
         ${crewRow(i, "helper", "副工", crewNames(m.helpers))}
       </div>
@@ -2451,7 +2732,7 @@ function openTaskSheet(projectCode) {
   document.getElementById("fTaskReq").value = "";
   document.getElementById("fTaskLoc").value = "";
   document.getElementById("fProject").value = (projectCode && projectCode.name) || lastProjName || "";
-  loadMachines(null); loadCars(null); loadCrew(null);
+  loadMachines(null); loadCars(null); loadTools(null); loadCrew(null);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => o.classList.remove("on"));
   document.querySelector("#fRisk > div[data-r='I']").classList.add("on");
@@ -2474,7 +2755,7 @@ function openTaskSheetFromHome(code, ti) {
   document.getElementById("fTaskReq").value = t.req || "";
   document.getElementById("fTaskLoc").value = t.loc || "";
   document.getElementById("fProject").value = t.projectName || p.name || "";
-  loadMachines(t); loadCars(t); loadCrew(t);
+  loadMachines(t); loadCars(t); loadTools(t); loadCrew(t);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => {
     o.classList.toggle("on", o.dataset.r === t.risk);
@@ -2624,7 +2905,7 @@ function clearTaskFieldsForNext(){
   document.getElementById("fTaskName").value = "";
   document.getElementById("fTaskReq").value = "";
   document.getElementById("fTaskLoc").value = "";
-  loadMachines(null); loadCars(null); loadCrew(null);
+  loadMachines(null); loadCars(null); loadTools(null); loadCrew(null);
   syncPeopleArea();
   document.querySelectorAll("#fRisk > div").forEach(o => o.classList.remove("on"));
   const first = document.querySelector("#fRisk > div[data-r='I']");
@@ -2649,6 +2930,7 @@ function newTaskObject(){
     subs: [], leaders: [], captains: [], workers: [], helpers: []
   };
   t.cars = tempCars.slice(); t.car = t.cars.join("、");
+  t.tools = tempTools.slice(); t.tool = t.tools.join("、");
   t.subs = buildMachSubs(); applyCrewTo(t);
   if (!TASK_HISTORY.includes(name)) TASK_HISTORY.unshift(name);
   if (TASK_HISTORY.length>10) TASK_HISTORY.pop();
@@ -2682,6 +2964,7 @@ function saveTask() {
   const proj = document.getElementById("fProject").value.trim();
   const machine = machineText(tempMachines.map(m => ({ name: m.name, plate: m.plate })));
   const cars = tempCars.slice();
+  const tools = tempTools.slice();
   const people = document.getElementById("fPeople").value.trim();
   const riskEl = document.querySelector("#fRisk > div.on");
   if (!proj) return toast("请先选择项目");
@@ -2696,7 +2979,7 @@ function saveTask() {
     if (editingTaskCtx.source === "home-new") {
       // 主界面新增：支持本页多条一起入库
       const t0 = { name, req, loc, risk, projectName:proj, people, machine, subs: [], leaders: [], captains: [], workers: [], helpers: [] };
-      t0.subs = buildMachSubs(); t0.machine = machine; t0.cars = cars.slice(); t0.car = cars.join("、"); applyCrewTo(t0);
+      t0.subs = buildMachSubs(); t0.machine = machine; t0.cars = cars.slice(); t0.car = cars.join("、"); t0.tools = tools.slice(); t0.tool = tools.join("、"); applyCrewTo(t0);
       const batch = pendingTasks.slice();
       if (name) batch.push(t0);
       if (!batch.length) return toast("请至少填写 1 条作业内容");
@@ -2711,7 +2994,7 @@ function saveTask() {
       const p = PLANS[currentDate].find(x => x.code === editingTaskCtx.code);
       const t = p.tasks[editingTaskCtx.taskIdx];
       t.name = name; t.req = req; t.loc = loc; t.risk = risk; t.projectName = proj; t.people = people;
-      t.subs = buildMachSubs(); t.machine = machine; t.cars = cars.slice(); t.car = cars.join("、"); applyCrewTo(t);
+      t.subs = buildMachSubs(); t.machine = machine; t.cars = cars.slice(); t.car = cars.join("、"); t.tools = tools.slice(); t.tool = tools.join("、"); applyCrewTo(t);
     } else {
       const oldCode = editingTaskCtx.code;
       const t = draft.tasks[oldCode][editingTaskCtx.taskIdx];
@@ -2720,10 +3003,10 @@ function saveTask() {
         // 换了项目，移到新项目组
         draft.tasks[oldCode].splice(editingTaskCtx.taskIdx, 1);
         if (!draft.tasks[newCode]) draft.tasks[newCode] = [];
-        const mo = { name, req, loc, risk, projectName:proj, people, machine, subs: buildMachSubs(), cars: cars.slice(), car: cars.join("、"), leaders: [], captains: [], workers: [], helpers: [] }; applyCrewTo(mo); draft.tasks[newCode].push(mo);
+        const mo = { name, req, loc, risk, projectName:proj, people, machine, subs: buildMachSubs(), cars: cars.slice(), car: cars.join("、"), tools: tools.slice(), tool: tools.join("、"), leaders: [], captains: [], workers: [], helpers: [] }; applyCrewTo(mo); draft.tasks[newCode].push(mo);
       } else {
         t.name = name; t.req = req; t.loc = loc; t.risk = risk; t.projectName = proj; t.people = people;
-        t.subs = buildMachSubs(); t.machine = machine; t.cars = cars.slice(); t.car = cars.join("、"); applyCrewTo(t);
+        t.subs = buildMachSubs(); t.machine = machine; t.cars = cars.slice(); t.car = cars.join("、"); t.tools = tools.slice(); t.tool = tools.join("、"); applyCrewTo(t);
       }
     }
     closeTaskSheet();
@@ -3084,6 +3367,7 @@ const initG = hashParts[0];
 const initOff = hashParts.length > 1 ? parseInt(hashParts[1], 10) : 0;
 if (!isNaN(initOff) && initOff !== 0) currentDate = mOf(initOff);
 currentGroup = (initG === "all" || GROUPS.some(g => g.id === initG)) ? initG : GROUPS[0].id;
+preloadNearFuture();      // 明天、后天先按周计划带出，打开就有内容
 inheritFromWeek();
 homeEditing = planStatusOf(currentDate, currentGroup) === "draft";
 renderDateStrip();
