@@ -51,6 +51,10 @@
   .ic-lan { background:#f1f6ff; border:1px solid #dbe8fb; position:relative; }
   .ic-slate { background:linear-gradient(135deg,#8595B8,#5C6E96); }
   .ic-safe { background:#fff7e6; border:1px solid #f5e3bd; }
+  .ic-red { background:linear-gradient(135deg,#F87171,#DC2626); }
+  .ic-more { background:#eef4ff; border:1px solid #d3e0ff; }
+  .ic-more svg { width:23px; height:23px; }
+  .app-item.hide { display:none; }
 
   /* 我的项目 */
   .proj-head {
@@ -115,7 +119,7 @@
 
     <div class="content">
       <div class="section-title">应 用</div>
-      <div class="app-row">
+      <div class="app-row" id="appGrid">
         <a class="app-item" href="现场管理/周计划.html">
           <div class="app-icon ic-purple">
             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
@@ -187,6 +191,12 @@
           </div>
           <div class="app-label">分包日报</div>
         </a>
+        <a class="app-item" href="现场管理/考核罚款.html">
+          <div class="app-icon ic-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.8h8.2l4 4v14.4H6z"/><path d="M14.2 2.8v4.2h4.2"/><path d="M12 11v4.2"/><path d="M12 18.2v.4"/></svg>
+          </div>
+          <div class="app-label">考核罚款</div>
+        </a>
       </div>
 
       <div class="proj-head">
@@ -254,6 +264,71 @@
     t.textContent = msg; t.classList.add('show');
     setTimeout(function(){ t.classList.remove('show'); }, 1000);
   }
+
+  /* 应用宫格：固定两排，前 7 个应用 + 「更多」，其余收进更多就地展开 */
+  var APP_ORDER = ['周计划','日计划','月计划','日完工','履职打卡','机械申请','劳务库','机械安排','劳务准入','整改单','隐蔽工程','分包日报','考核罚款'];
+  var SHOW_MAX = 7;
+  var appExpanded = false;
+  var appEls = [];
+  var moreTile = null;
+
+  var ICON_MORE = '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2.2" fill="#2b7cff"/><rect x="13" y="3" width="8" height="8" rx="2.2" fill="#2b7cff"/><rect x="3" y="13" width="8" height="8" rx="2.2" fill="#2b7cff"/><rect x="13" y="13" width="8" height="8" rx="2.2" fill="#2b7cff"/></svg>';
+  var ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="#2b7cff" stroke-width="2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>';
+
+  function initAppGrid(){
+    var grid = document.getElementById('appGrid');
+    if(!grid) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll('.app-item'));
+    var map = {};
+    items.forEach(function(el){
+      var lab = el.querySelector('.app-label');
+      if(lab) map[lab.textContent.trim()] = el;
+    });
+    APP_ORDER.forEach(function(name){ if(map[name]) grid.appendChild(map[name]); });
+    items.forEach(function(el){ if(el.parentNode !== grid) grid.appendChild(el); });
+
+    appEls = Array.prototype.slice.call(grid.querySelectorAll('.app-item'));
+    if(appEls.length > SHOW_MAX){
+      moreTile = document.createElement('div');
+      moreTile.className = 'app-item';
+      moreTile.innerHTML = '<div class="app-icon ic-more">' + ICON_MORE + '</div><div class="app-label">更多</div>';
+      moreTile.onclick = toggleMore;
+      grid.insertBefore(moreTile, appEls[SHOW_MAX]);
+    }
+    applyAppState();
+  }
+
+  function applyAppState(){
+    appEls.forEach(function(el, i){
+      if(i >= SHOW_MAX) el.classList.toggle('hide', !appExpanded);
+    });
+    if(moreTile){
+      var lab = moreTile.querySelector('.app-label');
+      var icon = moreTile.querySelector('.ic-more');
+      if(lab) lab.textContent = appExpanded ? '收起' : '更多';
+      if(icon) icon.innerHTML = appExpanded ? ICON_UP : ICON_MORE;
+      /* 展开时「收起」排在全部应用之后，收起时回到第一排末尾 */
+      var grid = document.getElementById('appGrid');
+      if(grid){
+        if(appExpanded){
+          if(grid.lastElementChild !== moreTile) grid.appendChild(moreTile);
+        }else if(moreTile.nextElementSibling !== appEls[SHOW_MAX]){
+          grid.insertBefore(moreTile, appEls[SHOW_MAX]);
+        }
+      }
+    }
+  }
+
+  function toggleMore(){
+    appExpanded = !appExpanded;
+    applyAppState();
+    if(!appExpanded){
+      var c = document.querySelector('.content');
+      if(c) c.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  initAppGrid();
 </script>
 </body>
 </html>

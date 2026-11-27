@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考核罚款 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f5f6f8; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:58px; text-align:right; font-size:13px; color:#2b7cff; cursor:pointer; }
+
+  .pane { flex:1; min-height:0; overflow-y:auto; padding-bottom:84px; }
+
+  /* 搜索 / 状态 chips */
+  .search-wrap { background:#fff; padding:10px 12px 10px; border-bottom:1px solid #f0f0f0; }
+  .search-row { display:flex; gap:8px; }
+  .search { flex:1; height:36px; border:1px solid #e5e7eb; border-radius:18px; padding:0 14px; font-size:13px; background:#f7f9fc; outline:none; color:#222; }
+  .search::placeholder { color:#a7b0bd; }
+  .flt-btn { flex:none; height:36px; padding:0 12px; border-radius:18px; border:1px solid #e5e7eb; background:#fff; color:#66707c; font-size:13px; cursor:pointer; position:relative; }
+  .flt-btn.on { border-color:#c8ddff; background:#eef4ff; color:#2b7cff; font-weight:600; }
+  .flt-num { font-size:10px; margin-left:3px; }
+  .chips { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:2px; }
+  .chips::-webkit-scrollbar { display:none; }
+  .fchip { flex:none; font-size:12px; color:#66707c; background:#f2f4f8; border-radius:12px; padding:5px 12px; cursor:pointer; border:1px solid transparent; }
+  .fchip.on { background:#eef4ff; color:#2b7cff; border-color:#c8ddff; font-weight:600; }
+
+  /* 汇总 */
+  .sum { background:#fff; margin:10px 12px 0; border-radius:12px; padding:12px 14px; }
+  .sum-top { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .sum-item { font-size:12px; color:#98a2b3; }
+  .sum-item b { font-size:18px; margin-left:3px; font-weight:700; }
+  .sum-item b.gray { color:#222; }
+  .sum-item b.red { color:#dc2626; }
+  .sum-item b.green { color:#15803d; }
+  .sum-note { margin-top:8px; font-size:11px; color:#a7b0bd; line-height:1.6; border-top:1px dashed #f0f2f5; padding-top:7px; }
+  .sum-note b { color:#b45309; font-weight:500; }
+
+  .list-head { font-size:11px; color:#98a2b3; padding:10px 14px 6px; }
+
+  /* 卡片 */
+  .r-card { background:#fff; margin:0 12px 10px; border-radius:12px; padding:13px 14px; cursor:pointer; }
+  .r-top { display:flex; align-items:center; gap:6px; }
+  .r-name { font-size:16px; font-weight:600; color:#1d2733; }
+  .badge { flex:none; font-size:10px; font-weight:600; padding:2px 8px; border-radius:9px; line-height:16px; white-space:nowrap; }
+  .b-pending { background:#fef3c7; color:#b45309; }
+  .b-used { background:#dcfce7; color:#15803d; }
+  .b-type { background:#eef4ff; color:#1d4ed8; }
+  .r-no { margin-left:auto; font-size:10px; color:#98a2b3; }
+  .r-money { margin-top:8px; display:flex; align-items:center; justify-content:space-between; }
+  .r-type { display:flex; align-items:center; gap:8px; }
+  .r-amt { font-size:17px; font-weight:700; color:#dc2626; }
+  .r-line { font-size:12px; color:#98a2b3; margin-top:7px; line-height:1.6; }
+  .r-line b { color:#66707c; font-weight:500; }
+  .r-foot { display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:11px; color:#a7b0bd; }
+  .r-flag { font-size:10px; color:#2b7cff; background:#f0f6ff; border-radius:8px; padding:2px 7px; }
+  .empty { margin:52px 12px; text-align:center; font-size:13px; color:#a7b0bd; line-height:1.9; }
+
+  /* 底部新增 */
+  .add-bar { position:absolute; left:0; right:0; bottom:0; padding:10px 12px 16px; background:linear-gradient(180deg,rgba(245,246,248,0),#f5f6f8 34%); }
+  .btn-main { width:100%; height:46px; border:0; border-radius:23px; background:#2b7cff; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-main:active { background:#1f68db; }
+
+  /* 弹层 */
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; align-items:flex-end; }
+  .mask.open { display:flex; }
+  #formMask { top:44px; }
+  .sheet { background:#fff; width:100%; max-height:86%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
+  .sheet-full { height:100%; max-height:100%; border-radius:0; }
+  .sheet-head { padding:14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .sheet-title { font-size:16px; font-weight:600; color:#222; }
+  .sheet-close { color:#888; font-size:14px; cursor:pointer; }
+  .sheet-body { flex:1; min-height:0; overflow-y:auto; padding:0 16px 16px; }
+  .sheet-body.flush { padding:0; }
+  .sheet-foot { flex-shrink:0; padding:12px 16px 18px; border-top:1px solid #f0f0f0; display:flex; gap:10px; }
+  .btn-primary { flex:1; height:46px; border:none; border-radius:10px; background:#2b7cff; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-secondary { flex:1; height:46px; border:1px solid #2b7cff; border-radius:10px; background:#fff; color:#2b7cff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-danger { flex:1; height:46px; border:1px solid #fca5a5; border-radius:10px; background:#fff; color:#dc2626; font-size:15px; font-weight:600; cursor:pointer; }
+
+  /* 表单 */
+  .f-sec { margin-top:14px; }
+  .f-sec-title { display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:#1d2733; margin-bottom:8px; }
+  .f-sec-title i { color:#dc2626; font-style:normal; margin-left:2px; }
+  .f-card { background:#fff; border-radius:12px; overflow:hidden; }
+  .f-row { display:flex; align-items:center; min-height:50px; padding:11px 14px; border-bottom:1px solid #f4f5f7; gap:10px; }
+  .f-row:last-child { border-bottom:none; }
+  .f-row .lbl { font-size:13px; color:#66707c; flex:none; width:82px; }
+  .f-row .lbl i { color:#dc2626; font-style:normal; margin-right:2px; }
+  .f-row .inp { flex:1; min-width:0; width:100%; border:0; outline:none; font-size:14px; color:#222; background:transparent; font-family:inherit; text-align:right; }
+  .f-row .inp::placeholder { color:#b6bfcc; }
+  .f-row .inp.left { text-align:left; }
+  .f-area { width:100%; min-height:78px; border:1px solid #e8ecf3; border-radius:8px; padding:9px 10px; font-size:13px; color:#333; line-height:1.6; resize:vertical; outline:none; background:#fbfcfe; font-family:inherit; }
+  .f-area::placeholder { color:#b6bfcc; }
+  .f-box { padding:12px 14px; }
+
+  /* 已选人员 */
+  .ppl-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .ppl-head .hint { font-size:11px; color:#98a2b3; }
+  .btn-mini { height:30px; padding:0 12px; border-radius:15px; border:1px solid #c8ddff; background:#eef4ff; color:#1d4ed8; font-size:12px; font-weight:600; cursor:pointer; }
+  .ppl-row { display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid #f4f5f7; }
+  .ppl-row:last-child { border-bottom:none; }
+  .ppl-main { flex:1; min-width:0; }
+  .ppl-name { font-size:14px; font-weight:600; color:#222; }
+  .ppl-sub { font-size:11px; color:#98a2b3; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ppl-amt { width:84px; height:34px; border:1px solid #e5e7eb; border-radius:8px; padding:0 8px; font-size:14px; text-align:right; outline:none; color:#222; background:#fbfcfe; font-family:inherit; }
+  .ppl-amt:focus { border-color:#2b7cff; background:#fff; }
+  .ppl-del { flex:none; font-size:12px; color:#dc2626; cursor:pointer; padding:6px 2px; }
+  .ppl-total { display:flex; align-items:center; gap:12px; padding:10px 0 0; font-size:12px; color:#66707c; }
+  .ppl-total b { color:#dc2626; font-size:15px; }
+  .ppl-total .link { margin-left:auto; color:#2b7cff; cursor:pointer; font-size:12px; }
+  .ppl-empty { padding:18px 0; text-align:center; font-size:12px; color:#a7b0bd; }
+
+  /* 类型 chips */
+  .tchips { display:flex; flex-wrap:wrap; gap:8px; }
+  .tchip { font-size:12px; padding:7px 14px; border-radius:15px; border:1px solid #e5e7eb; color:#66707c; background:#f7f9fc; cursor:pointer; }
+  .tchip.on { background:#eef4ff; color:#1d4ed8; border-color:#c8ddff; font-weight:600; }
+
+  /* 照片 */
+  .photo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .thumb { position:relative; height:74px; border-radius:8px; overflow:hidden; background:linear-gradient(135deg,#cfd8e3,#aebccd); display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; cursor:pointer; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .del { position:absolute; top:3px; right:3px; width:17px; height:17px; line-height:17px; text-align:center; border-radius:50%; background:rgba(220,38,38,.9); color:#fff; font-size:10px; z-index:2; }
+  .thumb.ph-b { background:linear-gradient(135deg,#b9c8d8,#8fa6bb); }
+  .thumb.ph-c { background:linear-gradient(135deg,#d6cbbd,#b39d84); }
+  .add-photo { border:1px dashed #ccd3dc; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#2b7cff; cursor:pointer; font-size:22px; font-weight:300; background:#fbfcfd; height:74px; }
+  .photo-hint { font-size:11px; color:#a7b0bd; margin-top:8px; line-height:1.6; }
+  .photo-actions { display:flex; gap:10px; margin-top:10px; }
+  .btn-ghost { height:34px; padding:0 14px; border-radius:17px; border:1px solid #2b7cff; background:#fff; color:#2b7cff; font-size:13px; cursor:pointer; }
+
+  /* 人员选择 */
+  .pk-search { position:sticky; top:0; background:#fff; padding:0 0 8px; z-index:2; }
+  .pk-item { display:flex; align-items:center; gap:10px; padding:12px 2px; border-bottom:1px solid #f4f5f7; cursor:pointer; }
+  .pk-item.dis { opacity:.45; }
+  .pk-ck { flex:none; width:20px; height:20px; border-radius:50%; border:1px solid #d5dbe4; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; }
+  .pk-item.on .pk-ck { background:#2b7cff; border-color:#2b7cff; }
+  .pk-main { flex:1; min-width:0; }
+  .pk-name { font-size:14px; color:#222; font-weight:500; }
+  .pk-sub { font-size:11px; color:#98a2b3; margin-top:3px; }
+  .pk-tag { flex:none; font-size:10px; color:#1d4ed8; background:#eef4ff; border-radius:8px; padding:2px 7px; }
+
+  /* 详情 */
+  .d-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #f4f5f7; font-size:13px; }
+  .d-row:last-child { border-bottom:0; }
+  .d-row .k { flex:none; width:76px; color:#98a2b3; }
+  .d-row .v { flex:1; min-width:0; color:#333; line-height:1.6; word-break:break-word; }
+  .d-sec { font-size:12px; font-weight:600; color:#98a2b3; margin:16px 0 4px; }
+  .d-photo { padding:10px 0 12px; }
+  .ph-none { font-size:12px; color:#b6bfcc; padding:6px 0; }
+  .note-box { background:#f8fafc; border-radius:10px; padding:11px 12px; font-size:12px; color:#66707c; line-height:1.7; }
+  .lock-box { background:#f6fbf7; border:1px solid #d9f0e1; border-radius:10px; padding:11px 12px; font-size:12px; color:#3a6b4c; line-height:1.7; }
+
+  /* 筛选弹层 */
+  .flt-sec { margin-top:14px; }
+  .flt-sec .t { font-size:12px; color:#98a2b3; margin-bottom:8px; }
+  .flt-sec .chips { margin-top:0; flex-wrap:wrap; overflow:visible; }
+  .flt-month { width:100%; height:40px; border:1px solid #e5e7eb; border-radius:8px; padding:0 10px; font-size:14px; color:#222; background:#fbfcfe; outline:none; font-family:inherit; }
+
+  .cfm-sheet { max-height:none; }
+  .cfm-body { padding:18px 16px 8px; }
+  .cfm-desc { font-size:13px; color:#66707c; line-height:1.65; }
+
+  .toast { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:13px; padding:9px 16px; border-radius:18px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:90; white-space:nowrap; max-width:330px; text-align:center; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goBack()">‹ 现场管理</span>
+    <span class="title">考核罚款</span>
+    <span class="right" onclick="openForm()">＋ 新增</span>
+  </div>
+
+  <div class="pane" id="listPane"></div>
+  <div class="add-bar"><button class="btn-main" onclick="openForm()">＋ 新增考核罚款</button></div>
+
+  <!-- 详情 -->
+  <div class="mask" id="detailMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">考核罚款详情</div>
+        <div class="sheet-close" onclick="closeMask('detailMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="detailBody"></div>
+      <div class="sheet-foot" id="detailFoot"></div>
+    </div>
+  </div>
+
+  <!-- 新增 / 修改 -->
+  <div class="mask" id="formMask">
+    <div class="sheet sheet-full">
+      <div class="sheet-head">
+        <div class="sheet-title" id="formTitle">新增考核罚款</div>
+        <div class="sheet-close" onclick="closeMask('formMask')">取消</div>
+      </div>
+      <div class="sheet-body" id="formBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('formMask')">取消</button>
+        <button class="btn-primary" onclick="saveForm()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 人员选择 -->
+  <div class="mask" id="pplMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">选择考核人员</div>
+        <div class="sheet-close" onclick="closeMask('pplMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="pplBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('pplMask')">取消</button>
+        <button class="btn-primary" id="pplOk" onclick="confirmPpl()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 统一金额 -->
+  <div class="mask" id="bulkMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">统一设置金额</div>
+        <div class="sheet-close" onclick="closeMask('bulkMask')">关闭</div>
+      </div>
+      <div class="sheet-body">
+        <div style="padding:14px 0 4px;font-size:13px;color:#66707c;">将以下金额应用到当前已选的 <b id="bulkCount">0</b> 人</div>
+        <input class="ppl-amt" id="bulkInput" type="number" min="0" step="0.01" placeholder="0.00" style="width:100%;height:44px;text-align:left;padding:0 12px;margin-top:8px;">
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('bulkMask')">取消</button>
+        <button class="btn-primary" onclick="applyBulk()">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 筛选 -->
+  <div class="mask" id="fltMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">筛选</div>
+        <div class="sheet-close" onclick="closeMask('fltMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="fltBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="resetFilter()">重置</button>
+        <button class="btn-primary" onclick="applyFilter()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="mask" id="cfmMask">
+    <div class="sheet cfm-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">删除考核罚款</div>
+        <div class="sheet-close" onclick="closeMask('cfmMask')">关闭</div>
+      </div>
+      <div class="cfm-body"><div class="cfm-desc" id="cfmDesc"></div></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('cfmMask')">取消</button>
+        <button class="btn-danger" id="cfmOk" onclick="doDelete()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片预览 -->
+  <div class="mask" id="photoMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="photoTitle">现场照片</div>
+        <div class="sheet-close" onclick="closeMask('photoMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="photoBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="photoFile" accept="image/*" multiple style="display:none">
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ========== 基础 ==========
+const ME = "黄志远";
+const TYPES = ["安全违章", "质量考核", "进度考核", "文明施工", "其他罚款"];
+const DEPTS = ["郴州公司/项目一部", "郴州公司/项目二部", "郴州公司/运维部", "常德分公司/项目一部"];
+
+const PEOPLE = [
+  { id:"w02", name:"刘建国", idCard:"431003198711203354", trade:"电工", type:"自有", dept:"郴州公司/项目一部", team:"" },
+  { id:"w03", name:"唐良辉", idCard:"431003198209084417", trade:"电工", type:"自有", dept:"郴州公司/项目一部", team:"" },
+  { id:"w04", name:"张强",   idCard:"431003199305167735", trade:"普工", type:"外包", dept:"郴州公司/项目一部", team:"顺达劳务·一班" },
+  { id:"w05", name:"李军",   idCard:"431003199001156615", trade:"焊工", type:"自有", dept:"郴州公司/项目一部", team:"" },
+  { id:"w06", name:"陈伟",   idCard:"43100319911022551X", trade:"起重司索", type:"自有", dept:"郴州公司/项目二部", team:"" },
+  { id:"w07", name:"王磊",   idCard:"431003199407091233", trade:"挖掘机手", type:"自有", dept:"郴州公司/项目二部", team:"" },
+  { id:"w09", name:"周强",   idCard:"431003198812306619", trade:"普工", type:"外包", dept:"郴州公司/项目一部", team:"宏达建筑·二班" },
+  { id:"w12", name:"邓志刚", idCard:"431003198905174431", trade:"普工", type:"临时工", dept:"郴州公司/项目一部", team:"顺达劳务·一班" },
+  { id:"w13", name:"罗小军", idCard:"431003199309081236", trade:"副工", type:"临时工", dept:"郴州公司/项目二部", team:"宏达建筑·二班" },
+  { id:"w14", name:"彭建平", idCard:"431003198712223317", trade:"普工", type:"临时工", dept:"郴州公司/项目一部", team:"众力劳务·三班" }
+];
+
+function todayStr() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); }
+function money(n) { return Number(n || 0).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function monthText(m) { return m ? m.replace("-", " 年 ") + " 月" : "—"; }
+function idShort(s) { return s ? s.slice(0, 6) + "****" + s.slice(-4) : ""; }
+function personOf(name) { return PEOPLE.find(p => p.name === name) || { name: name, idCard: "", type: "", dept: "", team: "", trade: "" }; }
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1900);
+}
+function goBack() { location.href = "../site.html"; }
+function openMask(id) { document.getElementById(id).classList.add("open"); }
+function closeMask(id) { document.getElementById(id).classList.remove("open"); }
+
+// ========== 演示台账 ==========
+let DEDS = [
+  { id:"KK-0008", name:"张强",   idCard:"431003199305167735", employType:"外包",   dept:"郴州公司/项目一部", team:"顺达劳务·一班", type:"安全违章", amount:200, date:"2026-11-26", month:"2026-11", remark:"作业区未按规定佩戴安全帽，安全交底签字缺失。", photos:["ph-a","ph-b"], photoBatch:"PB-0004", creator:"黄志远", createdAt:"2026-11-26 16:20", status:"pending", usedBy:"", usedAt:"" },
+  { id:"KK-0007", name:"周强",   idCard:"431003198812306619", employType:"外包",   dept:"郴州公司/项目一部", team:"宏达建筑·二班", type:"质量考核", amount:300, date:"2026-11-24", month:"2026-11", remark:"环网箱基础混凝土蜂窝麻面，未按配合比施工。", photos:["ph-b"], photoBatch:"PB-0003", creator:"黄志远", createdAt:"2026-11-24 11:05", status:"pending", usedBy:"", usedAt:"" },
+  { id:"KK-0006", name:"邓志刚", idCard:"431003198905174431", employType:"临时工", dept:"郴州公司/项目一部", team:"顺达劳务·一班", type:"文明施工", amount:100, date:"2026-11-20", month:"2026-11", remark:"材料堆放不整齐，未设置材料标识牌。", photos:[], photoBatch:"", creator:"黄志远", createdAt:"2026-11-20 09:40", status:"pending", usedBy:"", usedAt:"" },
+  { id:"KK-0005", name:"罗小军", idCard:"431003199309081236", employType:"临时工", dept:"郴州公司/项目二部", team:"宏达建筑·二班", type:"进度考核", amount:500, date:"2026-11-18", month:"2026-11", remark:"未按节点完成电缆敷设，影响后续送电计划。", photos:["ph-c","ph-a"], photoBatch:"PB-0002", creator:"周国华", createdAt:"2026-11-18 17:30", status:"pending", usedBy:"", usedAt:"" },
+  { id:"KK-0004", name:"李军",   idCard:"431003199001156615", employType:"自有",   dept:"郴州公司/项目一部", team:"", type:"其他罚款", amount:150, date:"2026-10-30", month:"2026-10", remark:"工器具丢失赔偿。", photos:[], photoBatch:"", creator:"王春海", createdAt:"2026-10-30 10:10", status:"used", usedBy:"ZG-202610-002", usedAt:"2026-10-31 09:00" },
+  { id:"KK-0003", name:"陈伟",   idCard:"43100319911022551X", employType:"自有",   dept:"郴州公司/项目二部", team:"", type:"安全违章", amount:400, date:"2026-10-22", month:"2026-10", remark:"吊装作业无专人指挥，警戒区未封闭。", photos:["ph-b"], photoBatch:"PB-0001", creator:"王春海", createdAt:"2026-10-22 15:15", status:"used", usedBy:"ZG-202610-002", usedAt:"2026-10-31 09:00" },
+  { id:"KK-0002", name:"王磊",   idCard:"431003199407091233", employType:"自有",   dept:"郴州公司/项目二部", team:"", type:"质量考核", amount:250, date:"2026-10-12", month:"2026-10", remark:"杆塔螺栓紧固力矩未复检。", photos:[], photoBatch:"", creator:"黄志远", createdAt:"2026-10-12 14:20", status:"pending", usedBy:"", usedAt:"" },
+  { id:"KK-0001", name:"唐良辉", idCard:"431003198209084417", employType:"自有",   dept:"郴州公司/项目一部", team:"", type:"安全违章", amount:100, date:"2026-09-28", month:"2026-09", remark:"现场吸烟，未在指定区域。", photos:[], photoBatch:"", creator:"王春海", createdAt:"2026-09-28 08:50", status:"used", usedBy:"ZG-202609-001", usedAt:"2026-09-30 10:00" }
+];
+
+// ========== 状态 ==========
+let kw = "";
+let statusFlt = "";
+let adv = { type: "", month: "", dept: "" };
+let detailId = null;
+let editId = null;
+let form = { type: "安全违章", date: todayStr(), month: todayStr().slice(0, 7), remark: "", photos: [], batch: "" };
+let picked = [];              // 表单已选人员 [{p, amount}]
+let pplSel = [];              // 选择弹层临时勾选
+let cfmId = null;
+
+// ========== 列表 ==========
+function filtered() {
+  return DEDS.filter(d => {
+    if (kw && (d.name + " " + (d.idCard || "") + " " + (d.remark || "")).indexOf(kw) === -1) return false;
+    if (statusFlt && d.status !== statusFlt) return false;
+    if (adv.type && d.type !== adv.type) return false;
+    if (adv.month && d.month !== adv.month) return false;
+    if (adv.dept && d.dept !== adv.dept) return false;
+    return true;
+  });
+}
+
+function renderList() {
+  const all = DEDS;
+  const list = filtered();
+  const pending = all.filter(d => d.status === "pending").reduce((a, d) => a + d.amount, 0);
+  const used = all.filter(d => d.status === "used").reduce((a, d) => a + d.amount, 0);
+  const advCount = [adv.type, adv.month, adv.dept].filter(Boolean).length;
+
+  let h = '<div class="search-wrap">' +
+    '<div class="search-row">' +
+      '<input class="search" id="kw" placeholder="搜索姓名 / 身份证 / 备注" value="' + esc(kw) + '" oninput="onKw(this.value)">' +
+      '<button class="flt-btn' + (advCount ? " on" : "") + '" onclick="openFilter()">筛选' + (advCount ? '<span class="flt-num">' + advCount + '</span>' : '') + '</button>' +
+    '</div>' +
+    '<div class="chips">' +
+      chip("", "全部") + chip("pending", "待扣款") + chip("used", "已扣款") +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="sum"><div class="sum-top">' +
+    '<span class="sum-item">共<b class="gray">' + all.length + '</b>条</span>' +
+    '<span class="sum-item">待扣款<b class="red">¥' + money(pending) + '</b></span>' +
+    '<span class="sum-item">已扣款<b class="green">¥' + money(used) + '</b></span>' +
+  '</div><div class="sum-note"><b>考核罚款只在年底 / 离职清算时扣款，月度预支不扣。</b></div></div>';
+
+  h += '<div class="list-head">考核罚款台账 · 共 ' + list.length + ' 条</div>';
+
+  if (!list.length) {
+    h += '<div class="empty">' + (all.length ? "没有符合条件的记录" : "暂无考核罚款记录") + '<br>点击底部按钮新增</div>';
+  } else {
+    list.forEach(d => {
+      const isPending = d.status === "pending";
+      const photos = (d.photos || []).length;
+      h += '<div class="r-card" onclick="openDetail(\'' + d.id + '\')">' +
+        '<div class="r-top"><span class="r-name">' + esc(d.name) + '</span>' +
+          '<span class="badge ' + (isPending ? "b-pending" : "b-used") + '">' + (isPending ? "待扣款" : "已扣款") + '</span>' +
+          '<span class="r-no">' + esc(d.id) + '</span></div>' +
+        '<div class="r-money"><span class="r-type"><span class="badge b-type">' + esc(d.type) + '</span></span>' +
+          '<span class="r-amt">¥' + money(d.amount) + '</span></div>' +
+        '<div class="r-line">发生 <b>' + esc(d.date) + '</b> · 归属 ' + esc(d.month) + ' · ' + (photos ? '照片 ' + photos + ' 张' : '无照片') + '</div>' +
+        '<div class="r-foot"><span>' + esc(d.employType || "—") + ' · ' + esc(d.dept || "") + '</span>' +
+          '<span>' + esc(d.creator) + ' 录入' + (d.status === "used" && d.usedBy ? ' · <span class="r-flag">' + esc(d.usedBy) + '</span>' : '') + '</span></div>' +
+      '</div>';
+    });
+  }
+
+  document.getElementById("listPane").innerHTML = h;
+}
+
+function chip(v, t) {
+  return '<span class="fchip' + (statusFlt === v ? " on" : "") + '" onclick="setStatus(\'' + v + '\')">' + t + '</span>';
+}
+function onKw(v) {
+  kw = v.trim(); renderList();
+  const inp = document.getElementById("kw");
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+function setStatus(v) { statusFlt = v; renderList(); }
+
+// ========== 筛选 ==========
+function openFilter() {
+  const typeChips = ['<span class="fchip' + (!adv.type ? " on" : "") + '" onclick="pickAdv(\'type\',\'\')">全部</span>']
+    .concat(TYPES.map(t => '<span class="fchip' + (adv.type === t ? " on" : "") + '" onclick="pickAdv(\'type\',\'' + t + '\')">' + t + '</span>'));
+  const deptChips = ['<span class="fchip' + (!adv.dept ? " on" : "") + '" onclick="pickAdv(\'dept\',\'\')">全部</span>']
+    .concat(DEPTS.map(d => '<span class="fchip' + (adv.dept === d ? " on" : "") + '" onclick="pickAdv(\'dept\',\'' + d + '\')">' + d.split("/")[1] + '</span>'));
+
+  document.getElementById("fltBody").innerHTML =
+    '<div class="flt-sec"><div class="t">考核类型</div><div class="chips" style="flex-wrap:wrap;overflow:visible;">' + typeChips.join("") + '</div></div>' +
+    '<div class="flt-sec"><div class="t">状态</div><div class="chips" style="flex-wrap:wrap;overflow:visible;">' +
+      '<span class="fchip' + (!statusFlt ? " on" : "") + '" onclick="pickAdv(\'status\',\'\')">全部</span>' +
+      '<span class="fchip' + (statusFlt === "pending" ? " on" : "") + '" onclick="pickAdv(\'status\',\'pending\')">待扣款</span>' +
+      '<span class="fchip' + (statusFlt === "used" ? " on" : "") + '" onclick="pickAdv(\'status\',\'used\')">已扣款</span>' +
+    '</div></div>' +
+    '<div class="flt-sec"><div class="t">归属月份</div><input class="flt-month" type="month" id="fltMonth" value="' + esc(adv.month) + '"></div>' +
+    '<div class="flt-sec"><div class="t">部门</div><div class="chips" style="flex-wrap:wrap;overflow:visible;">' + deptChips.join("") + '</div></div>';
+  openMask("fltMask");
+}
+function pickAdv(k, v) {
+  if (k === "status") statusFlt = v; else adv[k] = v;
+  openFilter();
+}
+function applyFilter() { adv.month = document.getElementById("fltMonth").value; closeMask("fltMask"); renderList(); }
+function resetFilter() { adv = { type: "", month: "", dept: "" }; statusFlt = ""; closeMask("fltMask"); renderList(); }
+
+// ========== 详情 ==========
+function openDetail(id) {
+  const d = DEDS.find(x => x.id === id);
+  if (!d) return;
+  detailId = id;
+  const isPending = d.status === "pending";
+  let h = '<div class="d-row"><div class="k">人员</div><div class="v">' + esc(d.name) + '　' + esc(idShort(d.idCard)) + '</div></div>' +
+    '<div class="d-row"><div class="k">考核类型</div><div class="v">' + esc(d.type) + '</div></div>' +
+    '<div class="d-row"><div class="k">金额</div><div class="v" style="color:#dc2626;font-weight:700;">¥' + money(d.amount) + '</div></div>' +
+    '<div class="d-row"><div class="k">发生日期</div><div class="v">' + esc(d.date) + '</div></div>' +
+    '<div class="d-row"><div class="k">归属月份</div><div class="v">' + esc(d.month) + '</div></div>' +
+    '<div class="d-row"><div class="k">用工类型</div><div class="v">' + esc(d.employType || "—") + '</div></div>' +
+    '<div class="d-row"><div class="k">所属部门</div><div class="v">' + esc(d.dept || "—") + '</div></div>' +
+    '<div class="d-row"><div class="k">班组</div><div class="v">' + esc(d.team || "—") + '</div></div>' +
+    '<div class="d-row"><div class="k">状态</div><div class="v">' + (isPending ? "待扣款" : "已扣款") + '</div></div>' +
+    '<div class="d-row"><div class="k">录入人</div><div class="v">' + esc(d.creator) + '　<span style="color:#98a2b3;font-size:12px;">' + esc(d.createdAt) + '</span></div></div>' +
+    '<div class="d-row"><div class="k">备注</div><div class="v">' + esc(d.remark || "无") + '</div></div>';
+
+  h += '<div class="d-sec">现场照片</div>';
+  if ((d.photos || []).length) {
+    h += '<div class="photo-grid" style="padding:4px 0 8px;">' + d.photos.map(p => thumbHtml(p)).join("") + '</div>';
+  } else {
+    h += '<div class="ph-none">未上传照片</div>';
+  }
+
+  if (!isPending) {
+    h += '<div class="d-sec">扣款信息</div><div class="lock-box">已扣款，记录锁定不可修改。<br>关联清算单：<b>' + esc(d.usedBy || "—") + '</b><br>扣款时间：' + esc(d.usedAt || "—") + '</div>';
+  } else {
+    h += '<div class="d-sec">扣款说明</div><div class="note-box">该记录将在年底清算或离职清算时计入「待扣款」，月度预支不扣。</div>';
+  }
+
+  document.getElementById("detailBody").innerHTML = h;
+  document.getElementById("detailFoot").innerHTML = (isPending && d.creator === ME)
+    ? '<button class="btn-secondary" onclick="closeMask(\'detailMask\');openForm(\'' + d.id + '\')">修改</button>' +
+      '<button class="btn-danger" onclick="askDelete(\'' + d.id + '\')">删除</button>'
+    : '<button class="btn-primary" onclick="closeMask(\'detailMask\')">关闭</button>';
+  openMask("detailMask");
+}
+
+function photoInner(p) {
+  if (String(p).indexOf("data:") === 0) return '<img src="' + p + '">';
+  return '现场照片';
+}
+function photoCls(p) { return p === "ph-b" ? " ph-b" : (p === "ph-c" ? " ph-c" : ""); }
+function thumbHtml(p) {
+  if (String(p).indexOf("data:") === 0) return '<div class="thumb" onclick="viewPhoto(this)"><img src="' + p + '"></div>';
+  return '<div class="thumb' + photoCls(p) + '" onclick="viewPhoto(\'' + p + '\')">现场照片</div>';
+}
+function viewPhoto(x) {
+  let inner = '';
+  if (typeof x === "string") {
+    inner = '<div class="thumb' + photoCls(x) + '" style="height:220px;border-radius:10px;">现场照片</div>';
+  } else {
+    const img = x.querySelector("img");
+    inner = img ? '<img src="' + img.src + '" style="width:100%;border-radius:10px;">' : '';
+  }
+  document.getElementById("photoBody").innerHTML = inner;
+  openMask("photoMask");
+}
+
+// ========== 新增 / 修改 ==========
+function openForm(id) {
+  editId = id || null;
+  const d = id ? DEDS.find(x => x.id === id) : null;
+  if (d) {
+    form = { type: d.type, date: d.date, month: d.month, remark: d.remark || "", photos: (d.photos || []).slice(), batch: d.photoBatch || "" };
+    picked = [{ p: personOf(d.name), amount: d.amount, locked: true }];
+    document.getElementById("formTitle").textContent = "修改考核罚款";
+  } else {
+    form = { type: "安全违章", date: todayStr(), month: todayStr().slice(0, 7), remark: "", photos: [], batch: "" };
+    picked = [];
+    document.getElementById("formTitle").textContent = "新增考核罚款";
+  }
+  renderForm();
+  openMask("formMask");
+}
+
+function renderForm() {
+  let h = '';
+
+  // 人员
+  h += '<div class="f-sec"><div class="f-sec-title"><span>考核人员<i>*</i></span>' +
+    (editId ? '<span class="hint">编辑时人员固定</span>' : '<button class="btn-mini" onclick="openPpl()">＋ 选择人员</button>') +
+    '</div><div class="f-card"><div class="f-box" id="pplBox">' + pplRowsHtml() + '</div></div></div>';
+
+  // 类型
+  h += '<div class="f-sec"><div class="f-sec-title"><span>考核类型<i>*</i></span></div><div class="f-card"><div class="f-box">' +
+    '<div class="tchips">' + TYPES.map(t => '<span class="tchip' + (form.type === t ? " on" : "") + '" onclick="setType(\'' + t + '\')">' + t + '</span>').join("") + '</div>' +
+    '</div></div></div>';
+
+  // 日期 / 月份 / 录入人
+  h += '<div class="f-sec"><div class="f-card">' +
+    '<div class="f-row"><span class="lbl"><i>*</i>发生日期</span><input class="inp" type="date" id="fDate" value="' + esc(form.date) + '" max="' + todayStr() + '" onchange="onDate(this.value)"></div>' +
+    '<div class="f-row"><span class="lbl">归属月份</span><input class="inp" type="month" id="fMonth" value="' + esc(form.month) + '" onchange="form.month=this.value"></div>' +
+    '<div class="f-row"><span class="lbl">录入人</span><span style="flex:1;text-align:right;font-size:14px;color:#66707c;">' + ME + '</span></div>' +
+    '</div></div>';
+
+  // 备注
+  h += '<div class="f-sec"><div class="f-sec-title"><span>备注</span></div><div class="f-card"><div class="f-box">' +
+    '<textarea class="f-area" id="fRemark" maxlength="140" placeholder="如：现场未按规定佩戴安全帽、材料堆放不整齐" oninput="form.remark=this.value">' + esc(form.remark) + '</textarea>' +
+    '<div class="photo-hint" style="text-align:right;" id="remarkCount">' + (form.remark || "").length + '/140</div>' +
+    '</div></div></div>';
+
+  // 照片
+  h += '<div class="f-sec"><div class="f-sec-title"><span>现场照片（选传）</span><span class="hint">最多 3 张</span></div>' +
+    '<div class="f-card"><div class="f-box"><div class="photo-grid" id="photoGrid">' + photoGridHtml() + '</div>' +
+    '<div class="photo-actions"><button class="btn-ghost" onclick="pickPhoto()">＋ 拍照 / 上传</button></div>' +
+    '<div class="photo-hint">单张 ≤ 2MB，上传后自动压缩；同一批人共用这组照片。</div>' +
+    '</div></div></div>';
+
+  h += '<div style="height:8px;"></div>';
+
+  document.getElementById("formBody").innerHTML = h;
+  bindForm();
+}
+
+function pplRowsHtml() {
+  if (!picked.length) return '<div class="ppl-empty">还没有选择人员，点击右上角「＋ 选择人员」</div>';
+  let h = picked.map((it, i) =>
+    '<div class="ppl-row">' +
+      '<div class="ppl-main"><div class="ppl-name">' + esc(it.p.name) + '</div>' +
+        '<div class="ppl-sub">' + esc(idShort(it.p.idCard)) + ' · ' + esc(it.p.type || "—") + ' · ' + esc(it.p.dept || "") + '</div></div>' +
+      '<input class="ppl-amt" type="number" min="0" step="0.01" placeholder="金额" value="' + (it.amount === "" || it.amount == null ? "" : Number(it.amount).toFixed(2)) + '" oninput="setAmt(' + i + ',this.value)">' +
+      (it.locked ? '<span style="flex:none;font-size:11px;color:#98a2b3;">固定</span>' : '<span class="ppl-del" onclick="delPicked(' + i + ')">移除</span>') +
+    '</div>').join("");
+  const total = picked.reduce((a, it) => a + (Number(it.amount) || 0), 0);
+  h += '<div class="ppl-total"><span>已选 <b id="pplCount">' + picked.length + '</b> 人</span><span>合计 <b id="pplTotalVal">¥' + money(total) + '</b></span>' +
+    (editId ? '' : '<span class="link" onclick="openBulk()">统一设置</span>') + '</div>';
+  return h;
+}
+
+function bindForm() {
+  const ta = document.getElementById("fRemark");
+  if (ta) ta.oninput = function () { form.remark = this.value; const c = document.getElementById("remarkCount"); if (c) c.textContent = this.value.length + '/140'; };
+}
+
+function setType(t) { form.type = t; renderForm(); }
+function onDate(v) {
+  if (v > todayStr()) { toast("发生日期不能晚于今天"); form.date = todayStr(); }
+  else form.date = v;
+  if (!editId) form.month = form.date.slice(0, 7);
+  renderForm();
+}
+function setAmt(i, v) {
+  picked[i].amount = v === "" ? "" : (Number(v) || 0);
+  const count = document.getElementById("pplCount");
+  const total = document.getElementById("pplTotalVal");
+  if (count) count.textContent = picked.length;
+  if (total) total.textContent = "¥" + money(picked.reduce((a, it) => a + (Number(it.amount) || 0), 0));
+}
+function delPicked(i) { picked.splice(i, 1); renderForm(); }
+
+// 人员选择
+function openPpl() {
+  const exist = {};
+  picked.forEach(it => exist[it.p.name] = 1);
+  pplSel = picked.map(it => it.p.name).slice();
+  renderPpl("");
+  openMask("pplMask");
+}
+function renderPpl(k) {
+  const body = document.getElementById("pplBody");
+  const list = PEOPLE.filter(p => !k || (p.name + p.idCard + p.trade + (p.team || "")).indexOf(k) > -1);
+  let h = '<div class="pk-search"><input class="search" id="pplKw" placeholder="搜索姓名 / 身份证 / 工种 / 班组" value="' + esc(k) + '" oninput="renderPpl(this.value)"></div>';
+  h += list.map(p => {
+    const on = pplSel.indexOf(p.name) > -1;
+    return '<div class="pk-item' + (on ? " on" : "") + '" onclick="togglePpl(\'' + p.name + '\')">' +
+      '<div class="pk-ck">' + (on ? "✓" : "") + '</div>' +
+      '<div class="pk-main"><div class="pk-name">' + esc(p.name) + '</div>' +
+        '<div class="pk-sub">' + esc(idShort(p.idCard)) + ' · ' + esc(p.trade) + ' · ' + esc(p.dept) + '</div></div>' +
+      '<span class="pk-tag">' + esc(p.type) + '</span></div>';
+  }).join("");
+  if (!list.length) h += '<div class="empty" style="margin-top:30px;">未找到匹配人员</div>';
+  body.innerHTML = h;
+  document.getElementById("pplOk").textContent = "确定（已选 " + pplSel.length + " 人）";
+  const inp = document.getElementById("pplKw");
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+function togglePpl(name) {
+  const i = pplSel.indexOf(name);
+  if (i > -1) pplSel.splice(i, 1); else pplSel.push(name);
+  renderPpl(document.getElementById("pplKw") ? document.getElementById("pplKw").value : "");
+}
+function confirmPpl() {
+  if (!pplSel.length) { toast("请至少选择一名人员"); return; }
+  const old = {};
+  picked.forEach(it => old[it.p.name] = it);
+  picked = pplSel.map(n => old[n] || { p: personOf(n), amount: "" });
+  closeMask("pplMask");
+  renderForm();
+}
+
+// 统一金额
+function openBulk() {
+  if (!picked.length) { toast("请先选择人员"); return; }
+  document.getElementById("bulkCount").textContent = picked.length;
+  const first = picked[0].amount;
+  document.getElementById("bulkInput").value = first ? Number(first).toFixed(2) : "";
+  openMask("bulkMask");
+  setTimeout(() => document.getElementById("bulkInput").focus(), 60);
+}
+function applyBulk() {
+  const v = Number(document.getElementById("bulkInput").value);
+  if (!(v > 0)) { toast("请输入大于 0 的金额"); return; }
+  picked.forEach(it => it.amount = v);
+  closeMask("bulkMask");
+  renderForm();
+}
+
+// 照片
+function photoGridHtml() {
+  let h = form.photos.map((p, i) => {
+    const inner = String(p).indexOf("data:") === 0 ? '<img src="' + p + '">' : '现场照片';
+    return '<div class="thumb' + photoCls(p) + '" onclick="viewPhoto(this)">' + inner +
+      '<span class="del" onclick="event.stopPropagation();delPhoto(' + i + ')">×</span></div>';
+  }).join("");
+  if (form.photos.length < 3) h += '<div class="add-photo" onclick="pickPhoto()">＋</div>';
+  return h;
+}
+function delPhoto(i) { form.photos.splice(i, 1); const g = document.getElementById("photoGrid"); if (g) g.innerHTML = photoGridHtml(); }
+function pickPhoto() {
+  if (form.photos.length >= 3) { toast("最多上传 3 张照片"); return; }
+  document.getElementById("photoFile").click();
+}
+document.getElementById("photoFile").addEventListener("change", function () {
+  const files = Array.prototype.slice.call(this.files || []);
+  this.value = "";
+  if (!files.length) return;
+  const room = 3 - form.photos.length;
+  files.slice(0, room).forEach(f => {
+    if (f.size > 2 * 1024 * 1024) { toast("单张照片不能超过 2MB"); return; }
+    compress(f, dataUrl => {
+      if (!dataUrl) { toast("照片读取失败"); return; }
+      if (form.photos.length >= 3) return;
+      form.photos.push(dataUrl);
+      const grid = document.getElementById("photoGrid");
+      if (grid) grid.innerHTML = photoGridHtml();
+    });
+  });
+  if (files.length > room) toast("最多 3 张，已选取前 " + room + " 张");
+});
+function compress(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 960;
+      let w = img.width, hh = img.height;
+      if (w > max || hh > max) { const r = Math.min(max / w, max / hh); w = Math.round(w * r); hh = Math.round(hh * r); }
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = hh;
+      cv.getContext("2d").drawImage(img, 0, 0, w, hh);
+      cb(cv.toDataURL("image/jpeg", 0.62));
+    };
+    img.onerror = () => cb(null);
+    img.src = reader.result;
+  };
+  reader.onerror = () => cb(null);
+  reader.readAsDataURL(file);
+}
+
+// 保存
+function saveForm() {
+  if (!picked.length) { toast("请选择考核人员"); return; }
+  const type = form.type;
+  const date = document.getElementById("fDate").value;
+  const month = document.getElementById("fMonth").value || (date ? date.slice(0, 7) : "");
+  if (!type) { toast("请选择考核类型"); return; }
+  if (!date) { toast("请选择发生日期"); return; }
+  if (date > todayStr()) { toast("发生日期不能晚于今天"); return; }
+  if (!month) { toast("请选择归属月份"); return; }
+  for (let i = 0; i < picked.length; i++) {
+    const a = Number(picked[i].amount);
+    if (!isFinite(a) || a <= 0) { toast("请填写「" + picked[i].p.name + "」的考核罚款金额"); return; }
+  }
+  const remark = (document.getElementById("fRemark").value || "").trim();
+  const photos = form.photos.slice();
+
+  if (editId) {
+    const d = DEDS.find(x => x.id === editId);
+    if (!d) return;
+    if (d.status !== "pending") { toast("已扣款记录不可修改"); return; }
+    if (d.creator !== ME) { toast("只能修改本人录入的记录"); return; }
+    d.type = type; d.amount = round2(Number(picked[0].amount)); d.date = date; d.month = month;
+    d.remark = remark; d.photos = photos;
+    closeMask("formMask"); renderList(); toast("考核罚款记录已更新");
+    return;
+  }
+
+  const batch = photos.length ? nextBatch() : "";
+  const pool = DEDS.slice();
+  const records = picked.map(it => {
+    const p = it.p;
+    const id = nextId(pool);
+    pool.push({ id: id });
+    return {
+      id: id, name: p.name, idCard: p.idCard || "", employType: p.type || "", dept: p.dept || "", team: p.team || "",
+      type: type, amount: round2(Number(it.amount)), date: date, month: month, remark: remark,
+      photos: photos.slice(), photoBatch: batch, creator: ME, createdAt: todayStr() + " " + nowTime(),
+      status: "pending", usedBy: "", usedAt: ""
+    };
+  });
+  DEDS = records.concat(DEDS);
+  closeMask("formMask");
+  renderList();
+  toast("已新增 " + records.length + " 条考核罚款记录");
+}
+function round2(n) { return Math.round(n * 100) / 100; }
+function nowTime() { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function nextId(list) {
+  let max = 0;
+  (list || DEDS).forEach(d => { const n = parseInt(String(d.id).replace(/^KK-/, ""), 10); if (!isNaN(n) && n > max) max = n; });
+  let n = max + 1, id;
+  do { id = "KK-" + String(n).padStart(4, "0"); n++; } while ((list || DEDS).some(d => d.id === id));
+  return id;
+}
+function nextBatch() {
+  let max = 0;
+  DEDS.forEach(d => { const m = /^PB-(\d+)$/.exec(d.photoBatch || ""); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return "PB-" + String(max + 1).padStart(4, "0");
+}
+
+// 删除
+function askDelete(id) {
+  const d = DEDS.find(x => x.id === id);
+  if (!d) return;
+  if (d.status !== "pending") { toast("已扣款记录不可删除"); return; }
+  if (d.creator !== ME) { toast("只能删除本人录入的记录"); return; }
+  cfmId = id;
+  document.getElementById("cfmDesc").innerHTML = "删除后「" + esc(d.name) + "」的" + esc(d.type) + "记录不可恢复，确认删除？";
+  closeMask("detailMask");
+  openMask("cfmMask");
+}
+function doDelete() {
+  const d = DEDS.find(x => x.id === cfmId);
+  if (!d) { closeMask("cfmMask"); return; }
+  DEDS = DEDS.filter(x => x.id !== cfmId);
+  closeMask("cfmMask");
+  renderList();
+  toast("考核罚款记录已删除");
+}
+
+renderList();
+</script>
+</body>
+</html>
