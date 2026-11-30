@@ -468,6 +468,7 @@ function openView(id){
     <div class="v-row"><div class="k">姓名</div><div class="v">${esc(p.name)}</div></div>
     <div class="v-row"><div class="k">类型</div><div class="v">${esc(p.type)}</div></div>
     <div class="v-row"><div class="k">工种</div><div class="v">${esc(p.trade || "—")}</div></div>
+    <div class="v-row"><div class="k">综合岗</div><div class="v">${p.combo ? "是" : "否"}</div></div>
     <div class="v-row"><div class="k">工价</div><div class="v"><span class="wage-num">${Number(p.wage || 0).toFixed(2)}</span> 元/天</div></div>
     <div class="v-row"><div class="k">施工队</div><div class="v">${esc(p.team || p.company || "—")}</div></div>
     <div class="v-row"><div class="k">国网准入</div><div class="v">${p.grid ? "已通过国网准入" : "未通过"}</div></div>
@@ -484,7 +485,7 @@ function openView(id){
 function closeView(){ $("viewMask").classList.remove("open"); viewId = null; }
 
 // ============ 新增 / 编辑 ============
-let editId = null, editType = "自有", editGrid = false;
+let editId = null, editType = "自有", editGrid = false, editCombo = false;
 let formVals = { dept:"", trade:"", team:"" };
 let formPhotos = [];
 
@@ -493,6 +494,7 @@ function openForm(id){
   const p = id ? PEOPLE.find(x => x.id === id) : null;
   editType = p ? p.type : (libTab === "temp" ? "临时工" : "自有");
   editGrid = p ? !!p.grid : false;
+  editCombo = p ? !!p.combo : false;
   formVals = {
     dept: p ? (p.dept || "") : "",
     trade: p ? (p.trade || "") : "",
@@ -533,6 +535,13 @@ function renderForm(p){
     <div class="f-row">
       <label>工种</label>
       <div class="f-pick ${formVals.trade ? "" : "ph"}" id="fTradeShow" onclick="openPicker('trade')">${esc(formVals.trade || "请选择工种")}</div>
+    </div>
+    <div class="f-row">
+      <label>综合岗</label>
+      <div class="type-chips">
+        <div class="tchip ${editCombo?"on":""}" data-c="1" onclick="setCombo(true)">是</div>
+        <div class="tchip ${editCombo?"":"on"}" data-c="0" onclick="setCombo(false)">否</div>
+      </div>
     </div>
     <div class="f-row" id="teamRow">
       <label>施工队${isOut ? `<span class="req">*</span>` : ""}</label>
@@ -590,9 +599,15 @@ function setGrid(v){
     el.classList.toggle("on", el.getAttribute("data-g") === (v ? "1" : "0"));
   });
 }
+function setCombo(v){
+  editCombo = v;
+  document.querySelectorAll("#formBody .tchip[data-c]").forEach(el => {
+    el.classList.toggle("on", el.getAttribute("data-c") === (v ? "1" : "0"));
+  });
+}
 function setType(t){
   editType = t;
-  document.querySelectorAll("#formBody .tchip").forEach(el => {
+  document.querySelectorAll("#formBody .tchip[data-t]").forEach(el => {
     el.classList.toggle("on", el.getAttribute("data-t") === t);
   });
   // 施工队常驻显示，仅外包 / 临时工为必选
@@ -659,6 +674,7 @@ function saveForm(){
     phone,
     idCard,
     trade: formVals.trade,
+    combo: !!editCombo,
     type: editType,
     grid: editGrid,
     team: formVals.team || "",

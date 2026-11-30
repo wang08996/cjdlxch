@@ -1754,9 +1754,10 @@ function exitEditMode(save) {
 
 function personRow(editable, code, ti, si, role, label, value) {
   const arr = value || [];
+  const c = (role === "workers" || role === "helpers") ? "#2b7cff" : "#222";
   // 只读：列出名单
-  if (!editable) return `<div><span class="label">${label}：</span>${arr.length ? `<span style="color:#222;font-weight:400;">${arr.join("、")}</span>` : "—"}</div>`;
-  const v = arr.length ? `<span style="color:#222;font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
+  if (!editable) return `<div><span class="label">${label}：</span>${arr.length ? `<span style="color:${c};font-weight:400;">${arr.join("、")}</span>` : "—"}</div>`;
+  const v = arr.length ? `<span style="color:${c};font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
   return `<div class="pick-row" onclick="openPickerFromHome('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
 }
 
@@ -1854,7 +1855,8 @@ function renderUnitsHTML(editable, code, ti, t) {
 function renderUnitsDraftHTML(code, ti, t) {
   const row = (si, role, label, val) => {
     const arr = val || [];
-    const v = arr.length ? `<span style="color:#222;font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
+    const c = (role === "workers" || role === "helpers") ? "#2b7cff" : "#222";
+    const v = arr.length ? `<span style="color:${c};font-weight:400;max-width:68%;text-align:right;">${arr.join("、")}</span>` : `<span class="pick-val">点此选择 ›</span>`;
     return `<div class="pick-row" onclick="openPicker('${code}',${ti},${si},'${role}','选择${label}')"><span class="label">${label}：</span>${v}</div>`;
   };
   const pairRow = (si, obj) => {
@@ -2312,7 +2314,7 @@ function crewPairHTML(idx, leaderVal, captainVal, extra) {
 function taskCrewRow(kind, label, val) {
   return `<div onclick="openCrewPick(-1,'${kind}')" style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#fafbfc;border-radius:9px;margin-bottom:5px;cursor:pointer;">
       <span style="font-size:13px;color:#999;">${label}</span>
-      <span style="font-size:13px;color:${val ? "#222" : "#2b7cff"};font-weight:400;max-width:66%;text-align:right;line-height:1.5;">${val || "点此选择 ›"}</span>
+      <span style="font-size:13px;color:#2b7cff;font-weight:400;max-width:66%;text-align:right;line-height:1.5;">${val || "点此选择 ›"}</span>
     </div>`;
 }
 function renderTaskCrew() {
@@ -2369,7 +2371,7 @@ let machPickSet = new Set();
 function crewRow(i, kind, label, val) {
   return `<div onclick="openCrewPick(${i},'${kind}')" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed #eceff3;cursor:pointer;">
       <span style="font-size:13px;color:#999;flex:none;">${label}</span>
-      <span style="font-size:13px;color:${val ? "#222" : "#2b7cff"};font-weight:400;max-width:66%;text-align:right;line-height:1.5;">${val || "点此选择 ›"}</span>
+      <span style="font-size:13px;color:#2b7cff;font-weight:400;max-width:66%;text-align:right;line-height:1.5;">${val || "点此选择 ›"}</span>
     </div>`;
 }
 function renderMachList() {

@@ -229,6 +229,13 @@
               <div class="arr">›</div>
             </div>
             <div class="type-row">
+              <div class="lbl">综合岗</div>
+              <div class="type-chips">
+                <div class="t-chip" data-c="1" onclick="setCombo(true)">是</div>
+                <div class="t-chip on" data-c="0" onclick="setCombo(false)">否</div>
+              </div>
+            </div>
+            <div class="type-row">
               <div class="lbl"><i>*</i>类型</div>
               <div class="type-chips">
                 <div class="t-chip on" data-t="自有" onclick="setType(this)">自有</div>
@@ -390,7 +397,7 @@ const STATUS = {
 };
 
 // ============ 表单状态 ============
-const form = { dept:"郴州公司/项目一部", trade:"", type:"自有", team:"", bank:"", photos:[] };
+const form = { dept:"郴州公司/项目一部", trade:"", combo:false, type:"自有", team:"", bank:"", photos:[] };
 let pickKind = null;
 let curFilter = "all";
 let curDetail = null;
@@ -406,8 +413,13 @@ function switchTab(k){
   $("navTitle").textContent = apply ? "劳务准入" : "劳务准入";
 }
 
+function setCombo(v){
+  form.combo = !!v;
+  document.querySelectorAll("#paneApply .t-chip[data-c]").forEach(o => o.classList.toggle("on", o.dataset.c === (form.combo ? "1" : "0")));
+}
+
 function setType(el){
-  document.querySelectorAll("#paneApply .t-chip").forEach(o => o.classList.remove("on"));
+  document.querySelectorAll("#paneApply .t-chip[data-t]").forEach(o => o.classList.remove("on"));
   el.classList.add("on");
   form.type = el.dataset.t;
   const must = form.type !== "自有";
@@ -591,7 +603,7 @@ function submitApply(){
   const seq = String(REQS.length + 1).padStart(2, "0");
   REQS.unshift({
     id:`ZR-${ym}1120-${seq}`, name, phone, idCard:idc, dept:form.dept,
-    trade:form.trade, type:form.type, team:form.team || "",
+    trade:form.trade, combo:!!form.combo, type:form.type, team:form.team || "",
     company:team ? team.company : "",
     bankName, bankCard:card, bank,
     status:"wait", submitAt:"2026-11-20 09:41", auditor:"王敏"
@@ -612,7 +624,8 @@ function resetForm(){
  
   $("teamCompany").classList.add("hide");
   $("starTeam").style.display = "none";
-  document.querySelectorAll("#paneApply .t-chip").forEach((o, k) => o.classList.toggle("on", k === 0));
+  document.querySelectorAll("#paneApply .t-chip[data-t]").forEach((o, k) => o.classList.toggle("on", k === 0));
+  setCombo(false);
   renderPhotos();
 }
 
@@ -690,6 +703,7 @@ function openDetail(id){
         <div class="d-row"><div class="k">手机号</div><div class="v">${esc(r.phone)}</div></div>
         <div class="d-row"><div class="k">身份证号</div><div class="v">${esc(r.idCard.slice(0,6))}********${esc(r.idCard.slice(-4))}</div></div>
         <div class="d-row"><div class="k">工种</div><div class="v">${esc(r.trade)}</div></div>
+        <div class="d-row"><div class="k">综合岗</div><div class="v">${r.combo ? "是" : "否"}</div></div>
         <div class="d-row"><div class="k">所属施工队</div><div class="v">${esc(r.team || "—")}${r.company ? `<br><span style="font-size:12px;color:#98a2b3;">劳务公司：${esc(r.company)}</span>` : ""}</div></div>
       </div>
     </div>
@@ -744,8 +758,9 @@ function reApply(){
   form.dept = r.dept; $("vDept").textContent = r.dept; $("fFlowDept").textContent = r.dept;
   form.trade = r.trade; $("vTrade").textContent = r.trade; $("vTrade").classList.remove("ph");
   form.type = r.type;
-  document.querySelectorAll("#paneApply .t-chip").forEach(o => o.classList.toggle("on", o.dataset.t === r.type));
+  document.querySelectorAll("#paneApply .t-chip[data-t]").forEach(o => o.classList.toggle("on", o.dataset.t === r.type));
   setType(document.querySelector(`#paneApply .t-chip[data-t="${r.type}"]`));
+  setCombo(!!r.combo);
   if (r.team) { form.team = r.team; $("vTeam").textContent = r.team; $("vTeam").classList.remove("ph"); }
   if (r.bank) { texts.bank = r.bank; renderTexts(); }
   toast("已带出原申请内容，修改后重新提交");
