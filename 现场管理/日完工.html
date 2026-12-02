@@ -176,7 +176,7 @@
   }
   .mach-wait { opacity:.85; }
   .ma-row { display:flex; align-items:center; gap:10px; padding:8px 0; }
-  .ma-row label { width:64px; flex:none; font-size:13px; color:#66707c; }
+  .ma-row label { width:72px; flex:none; font-size:13px; color:#66707c; white-space:nowrap; }
   .ma-row select, .ma-row input {
     flex:1; height:42px; border:1px solid #e3e7ee; border-radius:8px; padding:0 10px;
     font-size:14px; color:#222; background:#fff; outline:none;
@@ -717,6 +717,7 @@
       </div>
       <div class="sheet-body">
         <div class="ma-row"><label>项目</label><div class="pick-wrap"><input class="pick-in" id="maProj" readonly placeholder="点击选择项目" onclick="openMaPicker('proj')"><span class="pick-arrow">▾</span></div></div>
+        <div class="ma-row"><label>已安排机械</label><div class="pick-wrap"><input class="pick-in" id="maOrder" readonly placeholder="可从机械安排带出" onclick="openMaPicker('order')"><span class="pick-arrow">▾</span></div></div>
         <div class="ma-row"><label>机械类型</label><div class="pick-wrap"><input class="pick-in" id="maType" readonly placeholder="点击选择类型" onclick="openMaPicker('type')"><span class="pick-arrow">▾</span></div></div>
         <div class="ma-row"><label>租赁公司</label><div class="pick-wrap"><input class="pick-in" id="maRental" readonly placeholder="点击选择租赁公司" onclick="openMaPicker('rental')"><span class="pick-arrow">▾</span></div></div>
         <div class="ma-row"><label>车牌</label><input id="maPlate" placeholder="如 湘L-E6666（选填）"></div>
@@ -1695,26 +1696,67 @@ function pickMachFor(orderId) {
 }
 
 // ====== 新增机械 ======
-let maSel = { proj:"", projName:"", type:"", rental:"" };
+let maSel = { proj:"", projName:"", type:"", rental:"", orderId:"", orderText:"" };
 let maPickerTarget = null;
+
+// 该项目当天「机械安排」里已安排（status=plan）且尚未录入本日完工的机械
+function maOrderList(code) {
+  const data = COMPLETIONS[currentDate] || {};
+  const used = (data.machLog || []).map(m => m.orderId).filter(Boolean);
+  return MACH_ORDERS.filter(o =>
+    o.date === currentDate && o.status === "plan" &&
+    o.projectCode === (code || "") && !used.includes(o.id));
+}
+function orderTextOf(o) {
+  return `${o.type}${o.plate ? " " + o.plate : ""} · ${o.rental || "租赁待定"}`;
+}
+// 选中一台已安排机械：项目/类型/租赁公司/车牌一次带出
+function applyMaOrder(id) {
+  const o = MACH_ORDERS.find(x => x.id === id);
+  if (!o) { maSel.orderId = ""; maSel.orderText = ""; return false; }
+  maSel.orderId = o.id;
+  maSel.orderText = orderTextOf(o);
+  maSel.proj = o.projectCode;
+  const p = projById(o.projectCode);
+  maSel.projName = p ? p.name : o.projectCode;
+  maSel.type = o.type;
+  maSel.rental = o.rental || RENTALS[0] || "";
+  const plateEl = document.getElementById("maPlate");
+  if (plateEl) plateEl.value = o.plate || "";
+  const hEl = document.getElementById("maHours");
+  if (hEl) hEl.value = "8";
+  return true;
+}
+function clearMaOrder() {
+  maSel.orderId = "";
+  maSel.orderText = "";
+}
 function openMachAdd(code) {
   const firstProj = PROJECT_LIB[0];
   maSel = {
     proj: code || (firstProj ? firstProj.code : ""),
     projName: "",
     type: MACH_TYPES[0] || "",
-    rental: RENTALS[0] || ""
+    rental: RENTALS[0] || "",
+    orderId: "",
+    orderText: ""
   };
   if (maSel.proj) { const p = projById(maSel.proj); maSel.projName = p ? p.name : ""; }
-  renderMaFields();
   document.getElementById("maPlate").value = "";
-  document.getElementById("maHours").value = "1";
+  document.getElementById("maHours").value = "8";
+  // 优先从机械安排带出第一台已安排机械
+  const orders = maOrderList(maSel.proj);
+  if (orders.length) { applyMaOrder(orders[0].id); }
+  else { document.getElementById("maHours").value = "1"; }
+  renderMaFields();
   document.getElementById("machAddMask").classList.add("open");
 }
 function renderMaFields(){
   document.getElementById("maProj").value = maSel.projName;
   document.getElementById("maType").value = maSel.type;
   document.getElementById("maRental").value = maSel.rental;
+  const oEl = document.getElementById("maOrder");
+  if (oEl) oEl.value = maSel.orderText || "";
 }
 function closeMachAdd() {
   document.getElementById("machAddMask").classList.remove("open");
@@ -1725,31 +1767,48 @@ function openMaPicker(kind){
   let opts = [];
   if (kind === "proj") opts = PROJECT_LIB.map(p => ({ v:p.code, l:p.name }));
   else if (kind === "type") opts = MACH_TYPES.map(t => ({ v:t, l:t }));
+  else if (kind === "order") opts = maOrderList(maSel.proj).map(o => ({ v:o.id, l:orderTextOf(o) }));
   else opts = RENTALS.map(r => ({ v:r, l:r }));
   maPickerOpts = opts;
-  document.getElementById("optTitle").textContent = kind==="proj" ? "选择项目" : kind==="type" ? "选择机械类型" : "选择租赁公司";
+  document.getElementById("optTitle").textContent =
+    kind==="proj" ? "选择项目" : kind==="type" ? "选择机械类型" : kind==="order" ? "选择已安排机械" : "选择租赁公司";
   const needSearch = kind !== "type";
   document.getElementById("optSearchWrap").style.display = needSearch ? "block" : "none";
   const si = document.getElementById("optSearch");
   si.value = "";
-  si.placeholder = kind==="proj" ? "搜索项目名称" : "搜索租赁公司";
+  si.placeholder = kind==="proj" ? "搜索项目名称" : kind==="order" ? "搜索类型 / 车牌 / 租赁公司" : "搜索租赁公司";
   renderOptList();
   document.getElementById("optMask").classList.add("open");
 }
 function renderOptList(){
   const kw = (document.getElementById("optSearch").value || "").trim();
-  const cur = maPickerTarget==="proj" ? maSel.proj : maSel[maPickerTarget];
+  const cur = maPickerTarget==="proj" ? maSel.proj : maPickerTarget==="order" ? maSel.orderId : maSel[maPickerTarget];
   const opts = maPickerOpts.filter(o => !kw || o.l.includes(kw));
-  if (!opts.length) { document.getElementById("optList").innerHTML = `<div style="padding:30px;text-align:center;color:#999;font-size:13px;">无匹配选项</div>`; return; }
+  if (!opts.length) {
+    const emptyText = maPickerTarget === "order"
+      ? (maPickerOpts.length ? "无匹配的已安排机械" : "当前项目当天没有已安排的机械<br>可直接手动填写下方字段")
+      : "无匹配选项";
+    document.getElementById("optList").innerHTML = `<div style="padding:30px;text-align:center;color:#999;font-size:13px;line-height:1.7;">${emptyText}</div>`;
+    return;
+  }
   document.getElementById("optList").innerHTML = opts.map(o => `
     <div class="opt-item ${o.v===cur?'on':''}" onclick="pickOpt('${o.v}','${String(o.l).replace(/'/g,"\\'")}')">
       <span>${o.l}</span><span class="opt-check">${o.v===cur?'✓':''}</span>
     </div>`).join("");
 }
 function pickOpt(v,l){
-  if (maPickerTarget==="proj"){ maSel.proj=v; maSel.projName=l; }
-  else if (maPickerTarget==="type"){ maSel.type=v; }
-  else { maSel.rental=v; }
+  if (maPickerTarget==="proj"){
+    maSel.proj=v; maSel.projName=l;
+    // 换项目后重新从该项目已安排机械里带出
+    clearMaOrder();
+    document.getElementById("maPlate").value = "";
+    const orders = maOrderList(v);
+    if (orders.length) applyMaOrder(orders[0].id);
+    else document.getElementById("maHours").value = "1";
+  }
+  else if (maPickerTarget==="type"){ maSel.type=v; clearMaOrder(); }
+  else if (maPickerTarget==="order"){ applyMaOrder(v); }
+  else { maSel.rental=v; clearMaOrder(); }
   renderMaFields();
   closeOpt();
 }
@@ -1763,6 +1822,17 @@ function confirmMachAdd() {
   const hRaw = parseFloat(document.getElementById("maHours").value);
   if (isNaN(hRaw) || hRaw < 0 || hRaw > 24) return toast("工时请填 0–24 小时");
   if (!data.machLog) data.machLog = [];
+  if (maSel.orderId) {
+    if (data.machLog.find(m => m.orderId === maSel.orderId)) return toast("这台已安排机械已在列表里");
+    data.machLog.push({
+      orderId: maSel.orderId, projectCode: maSel.proj, type: maSel.type, rental: maSel.rental,
+      plate: plate || (MACH_ORDERS.find(x => x.id === maSel.orderId) || {}).plate || "",
+      hours: Math.round(hRaw * 2) / 2, from: "plan"
+    });
+    closeMachAdd();
+    render();
+    return toast("已从机械安排带出并新增");
+  }
   data.machLog.push({
     projectCode: maSel.proj, type: maSel.type, rental: maSel.rental, plate,
     hours: Math.round(hRaw * 2) / 2, from: "manual"
