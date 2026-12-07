@@ -474,6 +474,9 @@
   .rc-nums b { color: #222; font-weight: 600; }
   .rc-foot { display: flex; align-items: center; margin-top: 6px; font-size: 11px; color: #98a2b3; }
   .rc-act { margin-left: auto; color: #2b7cff; font-weight: 600; }
+  .rc-acts { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .rc-acts .rc-act { margin-left: 0; }
+  .rc-del { color: #d92d20; font-weight: 600; padding: 2px 0; }
   .rc-rej { margin-top: 6px; font-size: 11px; color: #d92d20; background: #fdecec; border-radius: 8px; padding: 6px 8px; line-height: 1.5; }
   .lf-empty { margin: 40px 20px; text-align: center; color: #98a2b3; font-size: 13px; line-height: 1.9; }
   /* 表单头（含汇总） */
@@ -1042,7 +1045,9 @@ function mkRecCard(r) {
     <div class="rc-nums">项目 <b>${recProjCount(r)}</b> 个 · 上场 <b>${t.head}</b> 人 · 人天 <b>${t.laborDays}</b> · 外协 <b>¥${t.sub.toFixed(0)}</b> · 产值 <b>¥${t.output.toFixed(0)}</b></div>
     <div class="rc-foot">
       <span>填报人 ${r.owner}${r.submitted ? " · 提交 " + r.submitted : ""}</span>
-      <span class="rc-act">${r.status === "draft" || r.status === "rej" ? "编辑" : "查看"} ›</span>
+      ${r.status === "draft"
+        ? `<span class="rc-acts"><span class="rc-del" onclick="event.stopPropagation();delDraft('${r.id}')">删除</span><span class="rc-act">编辑 ›</span></span>`
+        : `<span class="rc-act">${r.status === "rej" ? "编辑" : "查看"} ›</span>`}
     </div>
     ${r.status === "rej" && r.reject ? `<div class="rc-rej">驳回原因：${r.reject}</div>` : ""}
   </div>`;
@@ -1116,6 +1121,19 @@ function backToList() {
   viewMode = "list";
   activeRec = null;
   render();
+}
+/* 删除草稿：只有「草稿」态可删，删掉后该日期+作业组可重新填报 */
+function delDraft(id) {
+  const r = RECORDS.find(x => x.id === id);
+  if (!r) return;
+  if (r.status !== "draft") { toast("已提交的完工单不能删除"); return; }
+  const t = calcTotals(r.data);
+  if (!confirm(`删除 ${r.date} ${groupName(r.group)} 的这条草稿？\\n涉及 ${recProjCount(r)} 个项目、${t.head} 人、人天 ${t.laborDays}，删除后不可恢复。`)) return;
+  RECORDS = RECORDS.filter(x => x.id !== id);
+  if (activeRec && activeRec.id === id) activeRec = null;
+  delete COMPLETIONS[r.date];
+  toast("草稿已删除");
+  renderList();
 }
 /* ===== 日期：以 11/13 为「今天」，自绘月历可选任意历史日期 ===== */
 const TODAY = { y: 2024, m: 11, d: 13 };
