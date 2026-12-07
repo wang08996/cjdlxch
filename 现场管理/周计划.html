@@ -405,7 +405,8 @@ function render() {
             <span style="color:#c8c8c8;font-size:15px;">›</span>
           </div>
         </div>
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;padding-top:9px;border-top:1px dashed #f0f0f0;" onclick="event.stopPropagation();">
+        <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;padding-top:9px;border-top:1px dashed #f0f0f0;" onclick="event.stopPropagation();">
+          ${w.status==='draft'?`<span onclick="event.stopPropagation();submitWeek(${i})" style="margin-right:auto;font-size:12px;color:#fff;padding:4px 14px;border-radius:12px;background:#2b7cff;cursor:pointer;font-weight:600;box-shadow:0 1px 4px rgba(43,124,255,.25);">提交审核</span>`:''}
           <span onclick="event.stopPropagation();editWeek(${i})" style="font-size:12px;color:${w.status==='published'?'#bbb':'#2b7cff'};padding:4px 12px;border:1px solid ${w.status==='published'?'#eee':'#cfe0ff'};border-radius:12px;background:${w.status==='published'?'#fafafa':'#f4f8ff'};cursor:pointer;">修改</span>
           ${w.status==='draft'?`<span onclick="event.stopPropagation();delWeek(${i})" style="font-size:12px;color:#ef4444;padding:4px 12px;border:1px solid #ffd7d7;border-radius:12px;background:#fff6f6;cursor:pointer;">删除</span>`:''}
         </div>
@@ -702,6 +703,22 @@ function delWeek(i){
 function viewWeek(i){
   pickWeek(i);
   switchTab(false);
+}
+// 列表里直接提交审核（仅草稿可提交）
+function submitWeek(i){
+  const w = WEEKS[i];
+  if (!w) return;
+  if (w.status === 'review') return toast("已提交，等待分公司经理审核");
+  if (w.status === 'published') return toast("已发布的周计划不能再次提交");
+  const days2 = (w.days || []).filter(d => (d.tasks || []).length).length;
+  if (!days2) return toast("本周还没有安排任务，不能提交审核");
+  if (!confirm(`提交第${w.weekNo}周计划（${gNameOf(w.group)}）给分公司经理审核？\n已排 ${days2} 天，提交后不可再修改。`)) return;
+  w.status = 'review';
+  w.submitAt = '刚刚';
+  currentWeekIdx = i;
+  WEEK = w;
+  render();
+  toast("已提交分公司经理审核");
 }
 function editWeek(i){
   const w = WEEKS[i];
