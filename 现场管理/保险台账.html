@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保险管理 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f4f6f9; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; min-width:76px; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:76px; text-align:right; font-size:14px; color:#2b7cff; cursor:pointer; }
+
+  .body { flex:1; overflow-y:auto; background:#f4f6f9; padding-bottom:78px; }
+  .body::-webkit-scrollbar { display:none; }
+
+  .toolbar { background:#fff; padding:10px 12px 8px; border-bottom:1px solid #f0f0f0; }
+  .search-box { display:flex; align-items:center; gap:8px; height:36px; background:#f6f8fb; border:1px solid #e9edf3; border-radius:18px; padding:0 12px; }
+  .search-box svg { flex:none; }
+  .search-box input { flex:1; border:0; outline:none; background:transparent; font-size:13px; color:#222; font-family:inherit; }
+  .search-box input::placeholder { color:#a7b0bd; }
+  .chips { display:flex; gap:7px; margin-top:9px; overflow-x:auto; padding-bottom:2px; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; font-size:12px; color:#66707c; background:#f2f4f8; border:1px solid transparent; border-radius:12px; padding:5px 11px; cursor:pointer; }
+  .chip.on { background:#eef4ff; color:#2b7cff; border-color:#c8ddff; font-weight:600; }
+
+  .list-head { display:flex; justify-content:space-between; align-items:center; padding:11px 14px 7px; font-size:11px; color:#98a2b3; }
+  .list-head b { color:#66707c; font-weight:600; }
+
+  .card { background:#fff; margin:0 12px 10px; border-radius:12px; padding:13px 14px 12px; cursor:pointer; border:1px solid #f0f2f6; }
+  .card.new-card { border-color:#9cc2ff; box-shadow:0 0 0 3px rgba(43,124,255,.12); }
+  .card:active { background:#fbfcff; }
+  .c-top { display:flex; align-items:center; gap:6px; }
+  .badge { font-size:10px; padding:2px 7px; border-radius:7px; font-weight:600; flex:none; }
+  .t-proj { background:#eef4ff; color:#1d4ed8; }
+  .t-gs { background:#dcfce7; color:#15803d; }
+  .t-em { background:#f5edff; color:#7c3aed; }
+  .s-ok { background:#dcfce7; color:#15803d; }
+  .s-near { background:#fff7e6; color:#c2410c; }
+  .s-exp { background:#fee2e2; color:#dc2626; }
+  .s-appr { background:#e8f1ff; color:#1d4ed8; }
+  .s-draft { background:#fff7e6; color:#c2410c; }
+  .s-rej { background:#fee2e2; color:#dc2626; }
+  .c-no { margin-left:auto; font-size:10px; color:#a7b0bd; font-family:Menlo,Consolas,monospace; }
+  .c-proj { font-size:15px; font-weight:600; color:#222; line-height:1.4; margin-top:8px; }
+  .c-sub { display:flex; align-items:center; gap:4px; font-size:11px; color:#98a2b3; margin-top:4px; overflow:hidden; white-space:nowrap; }
+  .c-sub .c-ins { flex:none; }
+  .c-sub .c-ins::after { content:"·"; margin-left:4px; color:#c3cad4; }
+  .c-sub .c-people { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .c-sub .c-more { flex:none; color:#2b7cff; }
+  .c-foot { display:flex; align-items:flex-end; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px dashed #eef1f5; }
+  .c-money { display:flex; align-items:baseline; gap:5px; }
+  .c-money span { font-size:10px; color:#98a2b3; }
+  .c-money b { font-size:15px; color:#dc2626; font-weight:700; }
+  .c-money em { font-style:normal; font-size:10px; color:#98a2b3; margin-left:4px; }
+  .c-right { text-align:right; }
+  .c-date { font-size:11px; color:#66707c; }
+  .c-date b { font-weight:600; color:#222; }
+  .c-left { font-size:10px; margin-top:3px; }
+  .c-left.warn { color:#c2410c; }
+  .c-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+  .c-act { height:30px; padding:0 14px; border-radius:8px; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; border:1px solid #d7e3f7; background:#fff; color:#2b7cff; }
+  .c-act.primary { background:#2b7cff; border-color:#2b7cff; color:#fff; }
+  .c-act:active { opacity:.8; }
+  .c-left.danger { color:#dc2626; }
+  .c-left.ok { color:#16a34a; }
+
+  .empty { padding:60px 30px; text-align:center; color:#a7b0bd; font-size:13px; line-height:1.9; }
+  .empty b { display:block; font-size:15px; color:#66707c; margin-bottom:6px; }
+  .bottom-space { height:86px; }
+
+  .fab { position:absolute; right:16px; bottom:22px; height:46px; padding:0 18px; border:0; border-radius:23px; background:#2b7cff; color:#fff; font-size:14px; font-weight:600; box-shadow:0 6px 18px rgba(43,124,255,.38); cursor:pointer; display:flex; align-items:center; gap:5px; z-index:20; }
+  .fab:active { transform:translateY(1px); }
+
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; align-items:flex-end; }
+  .mask.open { display:flex; }
+  .sheet { background:#fff; width:100%; max-height:76%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
+  .sheet-head { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; }
+  .sheet-title { font-size:16px; font-weight:600; color:#222; }
+  .sheet-close { font-size:13px; color:#98a2b3; cursor:pointer; }
+  .sheet-body { flex:1; overflow-y:auto; padding:6px 16px 16px; }
+  .pick-item { display:flex; align-items:center; gap:10px; padding:14px 2px; border-bottom:1px solid #f4f5f7; font-size:14px; color:#222; cursor:pointer; }
+  .pick-item:last-child { border-bottom:0; }
+  .pick-item .code { font-size:11px; color:#98a2b3; }
+  .pick-item.on { color:#2b7cff; font-weight:600; }
+  .pick-item .ck { margin-left:auto; color:#2b7cff; font-size:14px; }
+  .toast { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:13px; padding:9px 16px; border-radius:18px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:80; max-width:300px; text-align:center; line-height:1.5; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goBack()">‹ 现场管理</span>
+    <span class="title">保险管理</span>
+    <span class="right" onclick="goNew()">+ 新增</span>
+  </div>
+
+  <div class="body">
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#98a2b3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="kw" placeholder="搜索单号 / 项目 / 保险公司" oninput="onSearch()">
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="list-head">
+      <span>共 <b id="listCount">0</b> 张保单</span>
+      <span>按到期日排序</span>
+    </div>
+    <div id="list"></div>
+    <div class="bottom-space"></div>
+  </div>
+
+  <button class="fab" onclick="goNew()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+    新增保单
+  </button>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const KEY = 'cj_insurance_policies_v1';
+const CURRENT = 'cj_insurance_current';
+const TODAY = new Date(2026, 11, 15);
+const PROJECTS = [
+  { id:'yl', name:'园垄线10kV线路改造工程', code:'YL-2025-010' },
+  { id:'zd', name:'珠东线配电自动化改造', code:'ZD-2025-006' },
+  { id:'bh', name:'北湖区国网配电项目', code:'BH-2025-003' }
+];
+
+const SEED = [
+  { id:'p1', no:'BXBD202612140001', type:'工伤保险', project:'yl', insurer:'中国人寿保险', amount:0, rate:0, premium:1880, start:'2026-12-14', end:'2026-12-31', source:'手动创建', status:'approving', node:'项目经理 李志强', personList:['刘建国','李满宝','曹小花','李林生','梁志伟','胡敦成','杨再建','李雄见','罗恩权','袁国良'], teams:[], files:[{name:'保单正本-园垄线工伤.pdf',cat:'保单正本'},{name:'人员清单.xlsx',cat:'人员清单'}], creator:'张伟', created:'2026-12-14 09:04', contract:'', contractAmount:0, remark:'新进场 10 人，随项目补充参保。' },
+  { id:'p2', no:'BXBD202611280002', type:'项目保险', project:'zd', insurer:'中国平安保险', amount:1000000, rate:0.8, premium:8000, start:'2026-11-28', end:'2027-11-27', source:'手动创建', status:'passed', node:'已完成', personList:[], teams:[], files:[{name:'建筑工程一切险保单.pdf',cat:'保单正本'},{name:'保费发票.pdf',cat:'保费发票'}], creator:'王敏', created:'2026-11-28 10:22', contract:'珠东线配电自动化改造施工合同', contractAmount:2860000, remark:'' },
+  { id:'p3', no:'BXBD202610310001', type:'雇主责任险', project:'bh', insurer:'中国人寿保险', amount:100000, rate:1.5, premium:1500, start:'2026-10-31', end:'2026-12-20', source:'项目申请', status:'passed', node:'已完成', personList:['王小荣','邝福华','成海平','黄外林','朱伟林'], teams:[{name:'顺达劳务·一班',amount:900,status:'待核销'},{name:'宏达建筑·二班',amount:600,status:'待核销'}], files:[{name:'雇主责任险保单.jpg',cat:'保单正本'},{name:'批单-增员5人.jpg',cat:'批单与变更'},{name:'保费发票.pdf',cat:'保费发票'}], creator:'王敏', created:'2026-10-31 15:40', contract:'', contractAmount:0, remark:'' },
+  { id:'p4', no:'BXBD202609300003', type:'工伤保险', project:'bh', insurer:'中国平安保险', amount:0, rate:0, premium:376, start:'2026-09-26', end:'2026-09-30', source:'手动创建', status:'passed', node:'已完成', personList:['雷小国','成柳'], teams:[], files:[{name:'工伤保单-北湖.pdf',cat:'保单正本'}], creator:'张伟', created:'2026-09-26 20:47', contract:'', contractAmount:0, remark:'短期补保。' },
+  { id:'p5', no:'BXBD202609270001', type:'项目保险', project:'bh', insurer:'中国人寿保险', amount:1000000, rate:2, premium:20000, start:'2026-09-27', end:'2027-09-26', source:'项目申请', status:'approving', node:'保险专员 王敏', personList:[], teams:[], files:[{name:'国网项目保险合同.pdf',cat:'保单正本'}], creator:'李志强', created:'2026-09-27 09:32', contract:'北湖区国网配电项目施工合同', contractAmount:5200000, remark:'项目进场前办理。' },
+  { id:'p6', no:'BXBD202607150001', type:'工伤保险', project:'yl', insurer:'中国平安保险', amount:0, rate:0, premium:2256, start:'2026-07-15', end:'2026-12-31', source:'手动创建', status:'rejected', node:'项目经理 李志强', personList:['刘建国','李满宝','曹小花','李林生','梁志伟','胡敦成','杨再建','李雄见','罗恩权','袁国良','王小荣','邝福华'], teams:[], files:[{name:'保单正本.jpg',cat:'保单正本'}], creator:'张伟', created:'2026-07-15 08:50', contract:'', contractAmount:0, remark:'', reject:'保单正本照片模糊，人员清单与附件不一致，请重新上传。' },
+  { id:'p7', no:'BXBD202511280006', type:'项目保险', project:'zd', insurer:'中国平安保险', amount:500000, rate:0.8, premium:4000, start:'2025-11-28', end:'2026-11-27', source:'手动创建', status:'passed', node:'已完成', personList:[], teams:[], files:[{name:'上年度项目保单.pdf',cat:'保单正本'}], creator:'王敏', created:'2025-11-28 09:10', contract:'珠东线配电自动化改造施工合同', contractAmount:2860000, remark:'已续保。' },
+  { id:'p8', no:'BXBD202612150003', type:'工伤保险', project:'', insurer:'中国人寿保险', amount:0, rate:0, premium:564, start:'2026-12-15', end:'2026-12-31', source:'手动创建', status:'draft', node:'', personList:['李满宝','曹小花','李林生'], personPremiums:[188,188,188], personDetails:[{dept:'项目一部',trade:'副工',age:34,idno:'4310***********1201'},{dept:'项目一部',trade:'仓管',age:37,idno:'4310***********1202'},{dept:'项目二部',trade:'安全员',age:41,idno:'4310***********1203'}], teams:[], files:[], creator:'张伟', created:'2026-12-15 10:20', contract:'', contractAmount:0, remark:'人员清单待补充，先存为草稿。' }
+];
+
+let state = { chip:'all', kw:'' };
+let policies = [];
+let flashId = null;
+
+function init(){
+  flashId = sessionStorage.getItem('cj_insurance_flash');
+  const flashMsg = sessionStorage.getItem('cj_insurance_flash_msg');
+  if(flashId) sessionStorage.removeItem('cj_insurance_flash');
+  if(flashMsg) sessionStorage.removeItem('cj_insurance_flash_msg');
+  const raw = localStorage.getItem(KEY);
+  if(raw){ try { policies = JSON.parse(raw); } catch(e){ policies = SEED.slice(); } }
+  else { policies = SEED.slice(); localStorage.setItem(KEY, JSON.stringify(policies)); }
+  if(!localStorage.getItem('cj_insurance_draft_demo_v1')){
+    const demo = SEED.find(x => x.status === 'draft');
+    if(demo && !policies.some(x => x.status === 'draft')){
+      policies.unshift(JSON.parse(JSON.stringify(demo)));
+      save();
+    }
+    localStorage.setItem('cj_insurance_draft_demo_v1', '1');
+  }
+  renderChips();
+  render();
+  if(flashId){
+    const card = document.querySelector(`.card[data-id="${flashId}"]`);
+    if(card){
+      card.classList.add('new-card');
+      card.scrollIntoView({ block:'center' });
+      setTimeout(() => card.classList.remove('new-card'), 2600);
+    }
+    toast(flashMsg || '保单已提交，列表已刷新');
+  }
+  const notice = sessionStorage.getItem('cj_insurance_notice');
+  if(notice){
+    sessionStorage.removeItem('cj_insurance_notice');
+    setTimeout(() => toast(notice), 80);
+  }
+}
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(policies)); }
+function projectName(id){
+  if(!id) return '未关联项目';
+  const p = PROJECTS.find(x=>x.id===id);
+  return p ? p.name : '—';
+}
+function daysLeft(end){
+  const d = new Date(end + 'T00:00:00');
+  return Math.ceil((d - TODAY) / 86400000);
+}
+function biz(p){
+  if(p.status === 'draft') return { key:'draft', label:'待审批', cls:'s-draft' };
+  if(p.status === 'approving') return { key:'approving', label:'审批中', cls:'s-appr' };
+  if(p.status === 'rejected') return { key:'rejected', label:'已驳回', cls:'s-rej' };
+  return { key:'passed', label:'已通过', cls:'s-ok' };
+}
+function typeCls(t){ return t === '项目保险' ? 't-proj' : (t === '工伤保险' ? 't-gs' : 't-em'); }
+function money(n){ return Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function moneyShort(n){ return n >= 10000 ? (n/10000) + ' 万' : money(n); }
+
+function renderChips(){
+  const list = [
+    {k:'all', l:'全部'},
+    {k:'项目保险', l:'项目保险'},
+    {k:'工伤雇主', l:'工伤·雇主'},
+    {k:'draft', l:'待审批'},
+    {k:'approving', l:'审批中'},
+    {k:'passed', l:'已通过'},
+    {k:'rejected', l:'已驳回'}
+  ];
+  document.getElementById('chips').innerHTML = list.map(x =>
+    `<span class="chip ${state.chip===x.k?'on':''}" onclick="setChip('${x.k}')">${x.l}</span>`
+  ).join('');
+}
+function setChip(k){ state.chip = k; renderChips(); render(); }
+function onSearch(){ state.kw = document.getElementById('kw').value.trim(); render(); }
+
+function filtered(){
+  const kw = state.kw.toLowerCase();
+  return policies.filter(p => {
+    const b = biz(p);
+    if(state.chip==='项目保险' && p.type!=='项目保险') return false;
+    if(state.chip==='工伤雇主' && p.type==='项目保险') return false;
+    if(state.chip==='draft' && p.status!=='draft') return false;
+    if(state.chip==='approving' && p.status!=='approving') return false;
+    if(state.chip==='passed' && p.status!=='passed') return false;
+    if(state.chip==='rejected' && p.status!=='rejected') return false;
+    if(kw){
+      const text = (p.no + projectName(p.project) + p.insurer).toLowerCase();
+      if(text.indexOf(kw) < 0) return false;
+    }
+    return true;
+  }).sort((a,b) => new Date(a.end) - new Date(b.end));
+}
+
+function render(){
+  const list = filtered();
+  document.getElementById('listCount').textContent = list.length;
+  const wrap = document.getElementById('list');
+  if(!list.length){
+    wrap.innerHTML = `<div class="empty"><b>没有匹配的保单</b>换个筛选条件，或点右下角新增一张保单</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(p => {
+    const b = biz(p);
+    const pname = projectName(p.project);
+    const names = p.personList || [];
+    const shown = names.slice(0,3).join('、');
+    const sub = p.type === '项目保险'
+      ? `<span class="c-ins">${p.insurer}</span><span class="c-people">${p.contract ? '已关联合同' : '未关联合同'}</span>`
+      : `<span class="c-ins">${p.insurer}</span><span class="c-people">${shown || '暂无人员'}</span>${names.length>3 ? '<span class="c-more">更多</span>' : ''}`;
+    const dayText = p.status==='draft' ? '待提交审批' : (p.status==='approving' ? `审批：${p.node}` : '');
+    return `<div class="card" data-id="${p.id}" onclick="openPolicy('${p.id}')">
+      <div class="c-top">
+        <span class="badge ${typeCls(p.type)}">${p.type}</span>
+        <span class="badge ${b.cls}">${b.label}</span>
+        <span class="c-no">${p.no}</span>
+      </div>
+      <div class="c-proj">${pname}</div>
+      <div class="c-sub">${sub}</div>
+      <div class="c-foot">
+        <div class="c-money">
+          <span>保费</span><b>¥${money(p.premium)}</b>
+          ${p.amount>0 ? `<em>保额 ${moneyShort(p.amount)}</em>` : ''}
+        </div>
+        <div class="c-right">
+          <div class="c-date">到期 <b>${p.end}</b></div>
+          ${dayText ? `<div class="c-left">${dayText}</div>` : ''}
+        </div>
+      </div>
+      ${p.status==='draft' ? `<div class="c-acts">
+        <button class="c-act" onclick="event.stopPropagation();editPolicy('${p.id}')">编辑</button>
+        <button class="c-act primary" onclick="event.stopPropagation();submitDraft('${p.id}')">提交审批</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function editPolicy(id){ location.href = '新增保单.html?mode=edit&id=' + encodeURIComponent(id); }
+function submitDraft(id){
+  const p = policies.find(x => x.id === id);
+  if(!p || p.status !== 'draft') return;
+  const needProject = p.type === '项目保险';
+  if(!p.insurer || !p.start || !p.end || (needProject && !p.project) || (!needProject && !(p.personList || []).length)){
+    return toast('请先点“编辑”完善保单信息');
+  }
+  p.status = 'approving';
+  p.node = '项目经理 李志强';
+  save();
+  if(state.chip === 'draft'){ state.chip = 'approving'; renderChips(); }
+  render();
+  toast('已提交审批');
+}
+function openPolicy(id){
+  const p = policies.find(x => x.id === id);
+  if(p && p.status === 'draft') return editPolicy(id);
+  localStorage.setItem(CURRENT, id);
+  location.href = '保单详情.html';
+}
+function goNew(){ location.href = '新增保单.html'; }
+function goBack(){ location.href = '../site.html'; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+init();
+</script>
+</body>
+</html>

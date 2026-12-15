@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新增保单 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f4f6f9; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; min-width:80px; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:80px; text-align:right; font-size:13px; color:#2b7cff; cursor:pointer; }
+
+  .steps { background:#fff; display:flex; align-items:flex-start; padding:12px 8px 11px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .step { flex:1; text-align:center; position:relative; }
+  .step i { display:flex; width:24px; height:24px; margin:0 auto 5px; border-radius:50%; background:#eef1f5; color:#98a2b3; font-style:normal; font-size:12px; font-weight:600; align-items:center; justify-content:center; position:relative; z-index:2; }
+  .step span { font-size:10px; color:#98a2b3; display:block; white-space:nowrap; }
+  .step.on i { background:#2b7cff; color:#fff; box-shadow:0 0 0 4px #e8f1ff; }
+  .step.on span { color:#2b7cff; font-weight:600; }
+  .step.done i { background:#16a34a; color:#fff; }
+  .step.done span { color:#16a34a; }
+  .step::before { content:""; position:absolute; top:12px; left:-50%; width:100%; height:1px; background:#e8ecf2; z-index:1; }
+  .step:first-child::before { display:none; }
+
+  .body { flex:1; overflow-y:auto; padding:0 0 86px; }
+  .body::-webkit-scrollbar { display:none; }
+
+  .sec { background:#fff; margin:10px 12px 0; border-radius:14px; padding:0 15px; border:1px solid #eef1f6; }
+  .sec-title { font-size:12px; color:#98a2b3; padding:13px 0 4px; display:flex; align-items:center; gap:6px; }
+  .sec-title b { color:#66707c; font-weight:600; }
+  .sec-title .opt { margin-left:auto; font-size:10px; color:#a7b0bd; font-weight:400; }
+
+  .frow { display:flex; align-items:center; min-height:48px; border-bottom:1px solid #f4f5f7; gap:10px; }
+  .frow:last-child { border-bottom:0; }
+  .frow label { width:86px; flex:none; font-size:13px; color:#66707c; }
+  .frow label em { color:#dc2626; font-style:normal; margin-left:1px; }
+  .frow .val { flex:1; text-align:right; font-size:13px; color:#222; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .frow .val.ph { color:#a7b0bd; }
+  .frow .val .unit { color:#98a2b3; font-size:11px; margin-left:3px; }
+  .frow .arrow { color:#c3cbd6; font-size:12px; flex:none; }
+  .frow input { flex:1; min-width:0; border:0; outline:none; text-align:right; font-size:14px; color:#222; font-family:inherit; background:transparent; }
+  .frow input::placeholder { color:#a7b0bd; font-size:12px; }
+  .frow input[readonly] { color:#66707c; }
+  .frow .in-wrap { flex:1; display:flex; align-items:center; justify-content:flex-end; gap:4px; }
+  .frow .in-wrap input { flex:none; width:130px; }
+  .frow .in-wrap .unit { font-size:11px; color:#98a2b3; }
+
+  .type-seg { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; padding:6px 0 13px; }
+  .type-btn { border:1px solid #e6eaf0; background:#f8fafc; border-radius:9px; padding:11px 4px; text-align:center; font-size:12px; color:#66707c; cursor:pointer; line-height:1.3; }
+  .type-btn.on { border-color:#2b7cff; background:#eef4ff; color:#2b7cff; font-weight:600; box-shadow:0 0 0 2px #e8f1ff inset; }
+  .type-btn small { display:block; font-size:9px; font-weight:400; margin-top:3px; color:#a7b0bd; }
+  .type-btn.on small { color:#6ea2ff; }
+
+  .hint { margin:8px 12px 0; background:#f0f7ff; border:1px solid #dbeafe; color:#3b6ea8; border-radius:9px; padding:9px 11px; font-size:11px; line-height:1.6; }
+  .hint.warn { background:#fff8ed; border-color:#fde6c4; color:#b45309; }
+  .hint b { color:#1d4ed8; }
+  .del-note { font-size:13px; color:#66707c; line-height:1.8; padding:8px 2px 12px; }
+
+  .p-list { padding:4px 0 8px; }
+  .p-empty { text-align:center; padding:24px 8px; color:#a7b0bd; font-size:12px; line-height:1.8; }
+  .p-item { display:flex; align-items:center; gap:9px; padding:10px 0; border-bottom:1px solid #f4f5f7; }
+  .p-item:last-child { border-bottom:0; }
+  .avatar { width:32px; height:32px; border-radius:9px; background:#eef4ff; color:#2b7cff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex:none; }
+  .p-main { flex:1; min-width:0; }
+  .p-name { font-size:13px; color:#222; font-weight:600; }
+  .p-sub { font-size:10px; color:#a7b0bd; margin-top:2px; }
+  .p-amt { display:flex; align-items:center; gap:2px; flex:none; }
+  .p-amt input { width:62px; border:0; border-bottom:1px dashed #d7dde6; outline:none; text-align:right; font-size:13px; color:#dc2626; font-weight:600; font-family:inherit; background:transparent; padding:3px 0; }
+  .p-del { width:24px; height:24px; border:0; background:#fef2f2; color:#dc2626; border-radius:6px; font-size:14px; line-height:1; cursor:pointer; flex:none; }
+
+  .sum-bar { display:flex; align-items:center; justify-content:space-between; background:#f8fafc; border-radius:9px; padding:10px 11px; margin:4px 0 10px; font-size:11px; color:#66707c; }
+  .sum-bar b { font-size:14px; color:#dc2626; }
+  .sum-bar .diff { font-size:10px; color:#dc2626; }
+  .sum-bar .ok { font-size:10px; color:#16a34a; }
+
+  .add-line { display:flex; gap:8px; padding:2px 0 12px; }
+  .add-btn { flex:1; height:38px; border:1px dashed #bcd4fb; background:#f7faff; border-radius:8px; color:#2b7cff; font-size:12px; font-weight:600; cursor:pointer; }
+  .add-btn.ghost { border-color:#e2e8f0; background:#fff; color:#66707c; font-weight:400; }
+  .split-line { display:none; justify-content:flex-end; padding:0 16px 14px; }
+  .split-btn { height:36px; padding:0 22px; border:1px solid #b7d2ff; border-radius:9px; background:#eaf2ff; color:#1c6fe0; font-size:13px; font-weight:600; cursor:pointer; }
+  .split-btn:active { background:#dbe9ff; }
+
+  .team-item { padding:10px 0; border-bottom:1px solid #f4f5f7; }
+  .team-item:last-child { border-bottom:0; }
+  .t-top { display:flex; align-items:center; justify-content:space-between; }
+  .t-name { font-size:13px; color:#222; font-weight:600; }
+  .t-status { font-size:9px; color:#c2410c; background:#fff7e6; border-radius:6px; padding:2px 6px; }
+  .t-bottom { display:flex; align-items:center; gap:6px; margin-top:6px; }
+  .t-bottom span { font-size:10px; color:#a7b0bd; }
+  .t-bottom input { flex:1; border:0; border-bottom:1px dashed #d7dde6; outline:none; text-align:right; font-size:13px; font-weight:600; color:#1f2937; font-family:inherit; background:transparent; padding:2px 0; }
+  .t-bottom .del { border:0; background:transparent; color:#dc2626; font-size:11px; cursor:pointer; }
+
+  .file-cats { display:flex; gap:6px; overflow-x:auto; padding:9px 0 2px; }
+  .file-cats::-webkit-scrollbar { display:none; }
+  .fcat { flex:none; font-size:11px; color:#66707c; background:#f2f4f8; border-radius:12px; padding:5px 10px; cursor:pointer; }
+  .fcat.on { background:#eef4ff; color:#2b7cff; font-weight:600; }
+  .file-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px 0 12px; }
+  .file-box { position:relative; background:#f8fafc; border:1px solid #eef1f6; border-radius:9px; padding:9px 8px; text-align:center; }
+  .file-box .fb-ic { width:28px; height:28px; border-radius:7px; background:#eef4ff; color:#2b7cff; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; }
+  .file-box .fb-name { font-size:9px; color:#66707c; line-height:1.35; height:25px; overflow:hidden; word-break:break-all; }
+  .file-box .fb-del { position:absolute; top:-5px; right:-5px; width:17px; height:17px; border-radius:50%; background:#dc2626; color:#fff; border:0; font-size:10px; line-height:17px; cursor:pointer; }
+  .upload-box { border:1px dashed #bcd4fb; background:#f7faff; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:78px; color:#2b7cff; cursor:pointer; }
+  .upload-box span { font-size:9px; margin-top:4px; }
+  .file-note { font-size:10px; color:#a7b0bd; line-height:1.6; padding:0 0 12px; }
+
+  .footer { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #f0f0f0; padding:10px 14px 14px; display:flex; gap:10px; z-index:20; }
+  .btn { height:46px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; border:0; }
+  .btn.ghost { flex:1; background:#fff; color:#66707c; border:1px solid #e2e8f0; }
+  .btn.primary { flex:1.6; background:#2b7cff; color:#fff; }
+  .btn.primary:active { background:#1f6ae0; }
+  .btn.danger { flex:1; background:#dc2626; color:#fff; }
+  .btn.danger:active { background:#b91c1c; }
+  .btn.del { flex:none; width:66px; background:#fff; color:#dc2626; border:1px solid #fecaca; font-size:12px; }
+
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; align-items:flex-end; }
+  .mask.open { display:flex; }
+  .sheet { background:#fff; width:100%; max-height:78%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
+  .sheet-head { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; }
+  .sheet-title { font-size:16px; font-weight:600; color:#222; }
+  .sheet-close { font-size:13px; color:#98a2b3; cursor:pointer; }
+  .sheet-body { flex:1; overflow-y:auto; padding:4px 16px 12px; }
+  .sheet-foot { padding:8px 16px 16px; display:flex; gap:10px; }
+  .pick { display:flex; align-items:center; gap:10px; padding:13px 2px; border-bottom:1px solid #f4f5f7; font-size:14px; color:#222; cursor:pointer; }
+  .pick:last-child { border-bottom:0; }
+  .pick .sub { font-size:11px; color:#98a2b3; margin-top:3px; }
+  .pick .ck { margin-left:auto; color:#2b7cff; font-weight:700; }
+  .pick.on { color:#2b7cff; }
+
+  /* 手机端日期选择器：仿微信 picker mode=date 的底部滚轮 */
+  .date-field { flex:1; min-width:0; display:flex; align-items:center; justify-content:flex-end; gap:6px; cursor:pointer; }
+  .date-field input { flex:0 1 auto; width:auto; min-width:0; pointer-events:none; text-align:right; }
+  .date-ico { display:flex; align-items:center; flex-shrink:0; }
+  #dateMask { z-index:70; }
+  .date-sheet { max-height:none; padding-bottom:6px; }
+  .date-toolbar { height:52px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; border-bottom:1px solid #f2f4f7; }
+  .date-toolbar button { border:0; background:transparent; font-family:inherit; font-size:15px; padding:6px 2px; cursor:pointer; }
+  .date-cancel { color:#98a2b3; }
+  .date-ok { color:#2b7cff; font-weight:600; }
+  .date-title { font-size:15px; font-weight:600; color:#222; }
+  .date-cols { position:relative; height:220px; display:flex; padding:0 12px; overflow:hidden; }
+  .date-col { position:relative; z-index:2; flex:1; height:220px; overflow-y:scroll; scroll-snap-type:y mandatory; padding:88px 0; text-align:center; scrollbar-width:none; overscroll-behavior:contain; }
+  .date-col::-webkit-scrollbar { display:none; }
+  .date-col.year { flex:1.25; }
+  .date-item { height:44px; line-height:44px; font-size:15px; color:#7b8694; scroll-snap-align:center; white-space:nowrap; }
+  .date-band { position:absolute; left:10px; right:10px; top:88px; height:44px; border-radius:9px; background:#f2f6ff; z-index:1; pointer-events:none; }
+  .date-cols::before, .date-cols::after { content:''; position:absolute; left:0; right:0; height:72px; z-index:3; pointer-events:none; }
+  .date-cols::before { top:0; background:linear-gradient(#fff, rgba(255,255,255,0)); }
+  .date-cols::after { bottom:0; background:linear-gradient(rgba(255,255,255,0), #fff); }
+
+  .done { position:absolute; inset:0; background:#fff; z-index:90; display:none; flex-direction:column; align-items:center; justify-content:center; padding:30px 26px; text-align:center; }
+  .done.open { display:flex; }
+  .done .circle { width:72px; height:72px; border-radius:50%; background:#e8f8ee; color:#16a34a; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+  .done h2 { font-size:20px; color:#1f2937; margin-bottom:8px; }
+  .done p { font-size:12px; color:#98a2b3; line-height:1.8; }
+  .done .box { width:100%; background:#f8fafc; border:1px solid #eef1f6; border-radius:10px; padding:13px; margin:18px 0 22px; text-align:left; font-size:11px; color:#66707c; line-height:1.9; }
+  .done .box b { color:#222; }
+  .done .btns { display:flex; gap:10px; width:100%; }
+  .done .btns .btn { flex:1; }
+
+  .toast { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:13px; padding:9px 16px; border-radius:18px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:95; max-width:300px; text-align:center; line-height:1.5; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goBack()">‹ 保险管理</span>
+    <span class="title" id="navTitle">新增保单</span>
+    <span class="right" onclick="saveDraftPolicy()">存草稿</span>
+  </div>
+
+  <div class="steps" id="steps"></div>
+
+  <div class="body">
+    <!-- 步骤1 基本信息 -->
+    <div id="step1">
+      <div class="sec">
+        <div class="sec-title"><b>保险类型</b><span class="opt">决定后续填写内容</span></div>
+        <div class="type-seg" id="typeSeg">
+          <div class="type-btn" data-type="项目保险" onclick="setType('项目保险')">项目保险<small>保工程/合同</small></div>
+          <div class="type-btn" data-type="工伤保险" onclick="setType('工伤保险')">工伤保险<small>保现场人员</small></div>
+          <div class="type-btn" data-type="雇主责任险" onclick="setType('雇主责任险')">雇主责任险<small>保用工责任</small></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><b>关联信息</b></div>
+        <div class="frow" onclick="openProject()">
+          <label>关联项目 <em id="projectStar">*</em></label>
+          <div class="val ph" id="vProject">请选择项目</div>
+          <span class="arrow">›</span>
+        </div>
+        <div class="frow" id="contractRow" style="display:none" onclick="openContract()">
+          <label>关联合同</label>
+          <div class="val ph" id="vContract">选填，先选项目</div>
+          <span class="arrow">›</span>
+        </div>
+        <div class="frow" id="contractAmtRow" style="display:none">
+          <label>合同金额</label>
+          <div class="val" id="vContractAmt">—</div>
+        </div>
+        <div class="frow" onclick="openInsurer()">
+          <label>保险公司 <em>*</em></label>
+          <div class="val ph" id="vInsurer">请选择保险公司</div>
+          <span class="arrow">›</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><b>保额与保费</b><span class="opt" id="calcHint">费率 = 保费 ÷ 保额 × 100</span></div>
+        <div class="frow">
+          <label>保险金额 <em id="amountStar">*</em></label>
+          <div class="in-wrap"><input id="fAmount" type="number" inputmode="decimal" placeholder="选填" oninput="onAmount()"><span class="unit">元</span></div>
+        </div>
+        <div class="frow">
+          <label>保险费率</label>
+          <div class="in-wrap"><input id="fRate" type="number" inputmode="decimal" placeholder="自动计算" oninput="onRate()"><span class="unit">%</span></div>
+        </div>
+        <div class="frow">
+          <label>保费 <em>*</em></label>
+          <div class="in-wrap"><input id="fPremium" type="number" inputmode="decimal" placeholder="请输入" oninput="onPremium()"><span class="unit">元</span></div>
+        </div>
+        <div class="split-line" id="splitLine">
+          <button class="split-btn" id="splitBtn" onclick="splitPremium()">分摊</button>
+        </div>
+      </div>
+
+      <div id="personWrap">
+        <div class="sec">
+          <div class="sec-title"><b>参保人员</b><span class="opt" id="personCount">已选 0 人</span></div>
+          <div class="p-list" id="personList"></div>
+          <div class="add-line">
+            <button class="add-btn" onclick="goPickPerson()">＋ 从劳务库选人</button>
+          </div>
+          <div class="sum-bar">
+            <span>人员保费合计 <b id="personSum">¥0.00</b></span>
+            <span id="personDiff"></span>
+          </div>
+          <div class="file-note" id="personNote" style="padding-bottom:10px"></div>
+        </div>
+        <div class="hint">人员来自劳务库，身份证号、工种、所属部门自动带出。已参加同类有效保单的人员会标注“已参保”。</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><b>保险期限</b></div>
+        <div class="frow">
+          <label>起期 <em>*</em></label>
+          <div class="date-field" onclick="openDatePicker('start')">
+            <input id="fStart" type="text" readonly inputmode="none" placeholder="请选择起期">
+            <span class="date-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9aa5b3" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+          </div>
+        </div>
+        <div class="frow">
+          <label>止期 <em>*</em></label>
+          <div class="date-field" onclick="openDatePicker('end')">
+            <input id="fEnd" type="text" readonly inputmode="none" placeholder="请选择止期">
+            <span class="date-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9aa5b3" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title"><b>备注</b><span class="opt">选填</span></div>
+        <div class="frow" style="border-bottom:0;align-items:flex-start;padding:10px 0 12px">
+          <textarea id="fRemark" placeholder="例如：新进场人员补保、项目要求等" style="flex:1;border:0;outline:none;resize:none;height:56px;font-size:13px;font-family:inherit;color:#222;line-height:1.6"></textarea>
+        </div>
+      </div>
+      <div class="hint">保单提交后进入审批流程，小程序内不设通过/驳回按钮。审批通过后自动同步人员保险状态。</div>
+    </div>
+
+    <!-- 步骤2 外包分摊 -->
+    <div id="step3" style="display:none">
+      <div class="sec">
+        <div class="sec-title"><b>外包方分摊</b><span class="opt">选填</span></div>
+        <div id="teamList"></div>
+        <div class="add-line" style="padding-top:10px">
+          <button class="add-btn" onclick="openTeams()">＋ 选择外包施工队</button>
+        </div>
+        <div class="sum-bar">
+          <span>分摊合计 <b id="teamSum">¥0.00</b></span>
+          <span id="teamDiff"></span>
+        </div>
+        <div class="file-note" style="padding-bottom:10px">按施工队录入应承担保费，核销状态由财务在 PC 端确认，小程序只做展示。</div>
+      </div>
+      <div class="hint">整单保费由公司和个人/外包方共同承担时，在此登记外包方应分摊的金额。分摊合计不能超过整单保费。</div>
+    </div>
+
+    <!-- 步骤3 附件 -->
+    <div id="step4" style="display:none">
+      <div class="sec">
+        <div class="sec-title"><b>保单附件</b><span class="opt" id="fileCount">选填 · 已上传 0 个</span></div>
+        <div class="file-grid" id="fileGrid"></div>
+        <div class="file-note">单文件 ≤ 200MB，支持 JPG/PNG/PDF/Word/Excel/压缩包。可上传保单正本、人员清单等，非必填。</div>
+      </div>
+      <div class="hint">现场可直接拍照上传。提交后附件随审批单流转，审批通过自动归档到保单档案。</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="btn del" id="btnDel" style="display:none" onclick="askDeleteDraft()">删除草稿</button>
+    <button class="btn ghost" id="btnPrev" style="display:none" onclick="prevStep()">上一步</button>
+    <button class="btn primary" id="btnNext" onclick="nextStep()">下一步</button>
+  </div>
+
+  <!-- 手机端日期选择器 -->
+  <div class="mask" id="dateMask" onclick="if(event.target===this) closeDatePicker()">
+    <div class="sheet date-sheet">
+      <div class="date-toolbar">
+        <button class="date-cancel" onclick="closeDatePicker()">取消</button>
+        <span class="date-title" id="dateTitle">选择日期</span>
+        <button class="date-ok" onclick="confirmDate()">确定</button>
+      </div>
+      <div class="date-cols">
+        <div class="date-col year" id="colYear"></div>
+        <div class="date-col" id="colMonth"></div>
+        <div class="date-col" id="colDay"></div>
+        <div class="date-band"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除待审批草稿确认 -->
+  <div class="mask" id="delMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">删除待审批草稿</div>
+        <div class="sheet-close" onclick="closeMask('delMask')">关闭</div>
+      </div>
+      <div class="sheet-body">
+        <div class="del-note">删除后，这张保单及已填写的人员、保费、附件信息将一并清除，且不可恢复。</div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn ghost" onclick="closeMask('delMask')">取消</button>
+        <button class="btn danger" onclick="deleteDraft()">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目/保险公司/合同选择 -->
+  <div class="mask" id="pickMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="pickTitle">选择</div>
+        <div class="sheet-close" onclick="closeMask('pickMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="pickBody"></div>
+    </div>
+  </div>
+
+  <!-- 外包方多选 -->
+  <div class="mask" id="teamMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">选择外包施工队</div>
+        <div class="sheet-close" onclick="closeMask('teamMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="teamPickBody"></div>
+      <div class="sheet-foot">
+        <button class="btn ghost" onclick="closeMask('teamMask')">取消</button>
+        <button class="btn primary" onclick="confirmTeams()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="done" id="done">
+    <div class="circle">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 4.5 4.5L19 7"/></svg>
+    </div>
+    <h2>已提交审批</h2>
+    <p>保单已保存，审批结果会自动回传</p>
+    <div class="box" id="doneInfo"></div>
+    <div class="btns">
+      <button class="btn ghost" onclick="location.href='保险台账.html'">返回台账</button>
+      <button class="btn primary" onclick="viewCreated()">查看保单</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const KEY = 'cj_insurance_policies_v1';
+const PICKKEY = 'cj_insurance_pick';
+const TODAY = new Date(2026, 11, 15);
+const PROJECTS = [
+  { id:'yl', name:'园垄线10kV线路改造工程', code:'YL-2025-010',
+    contracts:[{name:'园垄线10kV线路改造工程施工合同', amount:1860000}] },
+  { id:'zd', name:'珠东线配电自动化改造', code:'ZD-2025-006',
+    contracts:[{name:'珠东线配电自动化改造施工合同', amount:2860000}] },
+  { id:'bh', name:'北湖区国网配电项目', code:'BH-2025-003',
+    contracts:[{name:'北湖区国网配电项目施工合同', amount:5200000}] }
+];
+const INSURERS = ['中国人寿保险','中国平安保险'];
+const TEAMS = [
+  { id:'t1', name:'顺达劳务·一班', leader:'周顺达' },
+  { id:'t2', name:'宏达建筑·二班', leader:'刘宏' },
+  { id:'t3', name:'李小强施工队', leader:'李小强' },
+  { id:'t4', name:'湘南电力安装队', leader:'唐湘南' }
+];
+const GS_DEFAULT_PREMIUM = 188;
+const STEP_DEFS = {
+  '项目保险': [{n:1,label:'基本信息'},{n:4,label:'附件与提交'}],
+  '工伤保险': [{n:1,label:'人员与保单'},{n:3,label:'外包分摊'},{n:4,label:'附件'}],
+  '雇主责任险': [{n:1,label:'人员与保单'},{n:3,label:'外包分摊'},{n:4,label:'附件'}]
+};
+
+let form = {
+  type:'工伤保险', project:'', insurer:'', contract:'', contractAmount:0,
+  amount:'', rate:'', premium:'', start:'2026-12-15', end:'2026-12-31', remark:'',
+  persons:[], teams:[], files:[]
+};
+let cur = 1;
+let personManual = false;
+let mode = 'new';
+let editId = null;
+let pickTeams = [];
+let createdId = null;
+let currentDraft = false;
+
+function init(){
+  const q = new URLSearchParams(location.search);
+  mode = q.get('mode') || 'new';
+  editId = q.get('id');
+  if(mode !== 'new' && editId){
+    const list = readList();
+    const old = list.find(x => x.id === editId);
+    if(old){ prefill(old); currentDraft = old.status === 'draft'; }
+    else { location.replace('保险台账.html'); return; }
+  }
+  if(localStorage.getItem('cj_insurance_restore')){
+    restoreDraft();
+    localStorage.removeItem('cj_insurance_restore');
+  }
+  document.getElementById('navTitle').textContent = mode === 'renew' ? '续保' : (mode === 'edit' ? '修改保单' : '新增保单');
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('on', b.dataset.type === form.type));
+  syncTypeUI();
+  renderSteps();
+  renderPersons();
+  renderTeams();
+  renderFiles();
+  fillBasic();
+  document.getElementById('btnDel').style.display = currentDraft ? 'block' : 'none';
+}
+
+function readList(){
+  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ return []; }
+}
+function saveDraft(){
+  localStorage.setItem('cj_insurance_draft', JSON.stringify({ form:form, cur:cur, personManual:personManual }));
+}
+function restoreDraft(){
+  try {
+    const d = JSON.parse(localStorage.getItem('cj_insurance_draft') || 'null');
+    if(d && d.form){
+      form = d.form;
+      cur = d.cur || 1;
+      personManual = !!d.personManual;
+      if(!steps().some(s => s.n === cur)) cur = 1;
+    }
+  } catch(e){}
+}
+function fmtDate(d){
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function addDays(str, n){
+  const d = new Date(str + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return fmtDate(d);
+}
+function addYearMinusDay(str){
+  const d = new Date(str + 'T00:00:00');
+  d.setFullYear(d.getFullYear() + 1);
+  d.setDate(d.getDate() - 1);
+  return fmtDate(d);
+}
+function personTotal(){
+  return form.persons.reduce((a,b) => a + Number(b.premium || 0), 0);
+}
+function syncGsPremium(){
+  if(form.type !== '工伤保险') return;
+  const total = personTotal();
+  form.premium = total > 0 ? total.toFixed(2) : '';
+  const inp = document.getElementById('fPremium');
+  if(inp) inp.value = form.premium;
+  const amt = Number(form.amount);
+  if(amt > 0){
+    form.rate = (total / amt * 100).toFixed(2);
+    document.getElementById('fRate').value = form.rate;
+  } else {
+    form.rate = '0.00';
+    document.getElementById('fRate').value = '';
+  }
+}
+function prefill(p){
+  form.type = p.type;
+  form.project = p.project;
+  form.insurer = p.insurer;
+  form.contract = p.contract || '';
+  form.contractAmount = p.contractAmount || 0;
+  form.amount = p.amount ? String(p.amount) : '';
+  form.rate = p.rate ? String(p.rate) : '';
+  form.premium = String(p.premium);
+  form.start = mode === 'renew' ? addDays(p.end, 1) : p.start;
+  form.end = mode === 'renew' ? addYearMinusDay(form.start) : p.end;
+  form.remark = p.remark || '';
+  const n = (p.personList || []).length;
+  const each = n ? Math.round((p.premium / n) * 100) / 100 : 0;
+  const premiums = (p.personPremiums && p.personPremiums.length === n)
+    ? p.personPremiums
+    : Array.from({length:n}, (x,i) => i === n-1 ? Math.round((p.premium - each*(n-1))*100)/100 : each);
+  form.persons = (p.personList || []).map((name,i) => {
+    const d = (p.personDetails || [])[i] || {};
+    return {
+      name,
+      trade: d.trade || ['技工','副工','安全员','仓管'][i%4],
+      dept: d.dept || '项目一部',
+      idno: d.idno || ('4310***********' + String(1200+i).slice(-4)),
+      age: d.age || 32 + (i%12),
+      premium: premiums[i]
+    };
+  });
+  form.teams = (p.teams || []).map(t => ({ name:t.name, amount:t.amount, status:'待核销' }));
+  form.files = (p.files || []).map(f => ({ name:f.name, cat:f.cat }));
+}
+
+function fillBasic(){
+  const prj = PROJECTS.find(x => x.id === form.project);
+  const vP = document.getElementById('vProject');
+  vP.textContent = prj ? prj.name : (form.type === '项目保险' ? '请选择项目' : '选填，可不关联项目');
+  vP.classList.toggle('ph', !prj);
+  const vI = document.getElementById('vInsurer');
+  vI.textContent = form.insurer || '请选择保险公司';
+  vI.classList.toggle('ph', !form.insurer);
+  const vC = document.getElementById('vContract');
+  vC.textContent = form.contract || '选填，先选项目';
+  vC.classList.toggle('ph', !form.contract);
+  document.getElementById('vContractAmt').textContent = form.contractAmount ? '¥' + Number(form.contractAmount).toLocaleString('zh-CN') : '—';
+  document.getElementById('fAmount').value = form.amount;
+  if(form.type === '工伤保险'){
+    syncGsPremium();
+  } else {
+    document.getElementById('fRate').value = form.rate;
+    document.getElementById('fPremium').value = form.premium;
+  }
+  document.getElementById('fStart').value = form.start || '';
+  document.getElementById('fEnd').value = form.end || '';
+  document.getElementById('fRemark').value = form.remark;
+  document.getElementById('amountStar').style.display = form.type === '项目保险' ? 'inline' : 'none';
+}
+
+function setType(t){
+  if(form.type === t) return;
+  form.type = t;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('on', b.dataset.type === t));
+  if(t === '项目保险'){
+    form.persons = []; form.teams = [];
+    form.premium = ''; form.rate = '';
+    personManual = false;
+    if(!form.end || form.end === '2026-12-31') form.end = addYearMinusDay(form.start);
+  } else if(t === '工伤保险'){
+    if(!form.end || form.end === addYearMinusDay(form.start)) form.end = '2026-12-31';
+  } else if(t === '雇主责任险'){
+    form.end = '';
+  }
+  if(t === '工伤保险' && form.persons.length){
+    form.persons.forEach(p => { p.premium = GS_DEFAULT_PREMIUM; });
+  }
+  cur = 1;
+  syncTypeUI();
+  renderSteps();
+  renderPersons();
+  renderTeams();
+  fillBasic();
+  showStep(cur);
+}
+function syncTypeUI(){
+  const isProj = form.type === '项目保险';
+  const isGs = form.type === '工伤保险';
+  const isEm = form.type === '雇主责任险';
+  document.getElementById('projectStar').style.display = isProj ? 'inline' : 'none';
+  document.getElementById('personWrap').style.display = isProj ? 'none' : 'block';
+  document.getElementById('personNote').textContent = isGs
+    ? '每人默认 188 元，可直接修改；上方保费随人员明细自动汇总。'
+    : '先在保费栏录入整单保费，点“分摊”分到个人；逐人修改后需保证合计一致。';
+  document.getElementById('splitLine').style.display = isEm ? 'flex' : 'none';
+  document.getElementById('contractRow').style.display = isProj ? 'flex' : 'none';
+  document.getElementById('contractAmtRow').style.display = isProj && form.contractAmount ? 'flex' : 'none';
+  const rate = document.getElementById('fRate');
+  rate.readOnly = !isProj;
+  rate.style.color = isProj ? '#222' : '#98a2b3';
+  const prem = document.getElementById('fPremium');
+  prem.readOnly = isGs;
+  prem.style.color = isGs ? '#66707c' : '#222';
+  prem.placeholder = isGs ? '由人员明细汇总' : '请输入';
+  document.getElementById('calcHint').textContent = isProj ? '费率 = 保费 ÷ 保额 × 100' : (isGs ? '保费由人员明细汇总' : '按整单保费 ÷ 保额自动反算');
+  document.getElementById('fAmount').placeholder = isProj ? '请输入保额' : '选填，可填 0';
+  if(!isProj && form.contract){ form.contract=''; form.contractAmount=0; }
+}
+
+function steps(){ return STEP_DEFS[form.type] || STEP_DEFS['工伤保险']; }
+function renderSteps(){
+  const arr = steps();
+  document.getElementById('steps').innerHTML = arr.map((s,i) => {
+    const cls = s.n === cur ? 'on' : (s.n < cur ? 'done' : '');
+    return `<div class="step ${cls}"><i>${cls==='done'?'✓':i+1}</i><span>${s.label}</span></div>`;
+  }).join('');
+  const idx = arr.findIndex(s => s.n === cur);
+  document.getElementById('btnPrev').style.display = idx > 0 ? 'block' : 'none';
+  document.getElementById('btnNext').textContent = idx === arr.length - 1 ? '提交审批' : '下一步';
+}
+function showStep(n){
+  [1,3,4].forEach(x => {
+    const el = document.getElementById('step'+x);
+    if(el) el.style.display = (x === n) ? 'block' : 'none';
+  });
+  document.querySelector('.body').scrollTop = 0;
+}
+function nextStep(){
+  if(cur === 1){
+    if(form.type !== '项目保险' && !validatePersons()) return;
+    if(!validateBasic()) return;
+  }
+  if(cur === 3 && !validateTeams()) return;
+  const arr = steps();
+  const idx = arr.findIndex(s => s.n === cur);
+  if(idx === arr.length - 1){ submit(); return; }
+  cur = arr[idx+1].n;
+  renderSteps();
+  showStep(cur);
+}
+function prevStep(){
+  const arr = steps();
+  const idx = arr.findIndex(s => s.n === cur);
+  if(idx <= 0) return;
+  cur = arr[idx-1].n;
+  renderSteps();
+  showStep(cur);
+}
+
+function validateBasic(){
+  if(form.type === '项目保险' && !form.project) return toast('项目保险需选择关联项目'), false;
+  if(!form.insurer) return toast('请选择保险公司'), false;
+  const amount = Number(form.amount || 0);
+  const premium = Number(form.premium || 0);
+  if(form.type === '项目保险' && amount <= 0) return toast('项目保险需填写保险金额'), false;
+  if(premium <= 0) return toast('请填写保费'), false;
+  if(!form.start || !form.end) return toast('请选择保险起止日期'), false;
+  if(new Date(form.end) < new Date(form.start)) return toast('止期不能早于起期'), false;
+  return true;
+}
+function validatePersons(){
+  if(!form.persons.length) return toast('请至少添加 1 名参保人员'), false;
+  if(form.type === '雇主责任险' && Number(form.premium || 0) <= 0){
+    return toast('请先在保费栏填写整单保费'), false;
+  }
+  if(form.type === '雇主责任险' && form.persons.some(p => Number(p.premium || 0) <= 0)){
+    return toast('请先点“分摊”，把整单保费分到每个人'), false;
+  }
+  const sum = form.persons.reduce((a,b) => a + Number(b.premium||0), 0);
+  if(Math.abs(sum - Number(form.premium)) > 0.01){
+    return toast('人员保费合计需等于整单保费，可点“按人数平摊”'), false;
+  }
+  return true;
+}
+function validateTeams(){
+  const sum = form.teams.reduce((a,b) => a + Number(b.amount||0), 0);
+  if(sum > Number(form.premium) + 0.01) return toast('外包分摊合计不能超过整单保费'), false;
+  return true;
+}
+
+/* 金额联动 */
+function onAmount(){
+  form.amount = document.getElementById('fAmount').value;
+  if(form.type === '项目保险' && Number(form.amount) > 0 && Number(form.rate) > 0){
+    const p = Number(form.amount) * Number(form.rate) / 100;
+    form.premium = p.toFixed(2);
+    document.getElementById('fPremium').value = form.premium;
+  } else if(form.type === '工伤保险'){
+    syncGsPremium();
+  } else if(form.type === '雇主责任险' && Number(form.premium) > 0){
+    const amt = Number(form.amount);
+    if(amt > 0){
+      form.rate = (Number(form.premium) / amt * 100).toFixed(2);
+      document.getElementById('fRate').value = form.rate;
+    }
+  }
+}
+function onRate(){
+  form.rate = document.getElementById('fRate').value;
+  if(form.type === '项目保险' && Number(form.amount) > 0){
+    const p = Number(form.amount) * Number(form.rate) / 100;
+    form.premium = p.toFixed(2);
+    document.getElementById('fPremium').value = form.premium;
+  }
+}
+function onPremium(){
+  if(form.type === '工伤保险'){ syncGsPremium(); return; }
+  form.premium = document.getElementById('fPremium').value;
+  const a = Number(form.amount);
+  if(a > 0){
+    form.rate = (Number(form.premium) / a * 100).toFixed(2);
+    document.getElementById('fRate').value = form.rate;
+  } else {
+    form.rate = '0.00';
+    document.getElementById('fRate').value = '';
+  }
+}
+function syncDates(){
+  form.start = document.getElementById('fStart').value;
+  form.end = document.getElementById('fEnd').value;
+}
+
+/* 手机端日期滚轮：底部弹出年/月/日三列，确认后写回表单 */
+let dpTarget = 'start';
+let dpYears = [];
+function dpPad(n){ return String(n).padStart(2,'0'); }
+function dpDaysInMonth(y,m){ return new Date(y, m, 0).getDate(); }
+function openDatePicker(target){
+  dpTarget = target;
+  const raw = target === 'start' ? form.start : (form.end || form.start);
+  const now = new Date();
+  let y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  if(raw && /^\d{4}-\d{2}-\d{2}$/.test(raw)){
+    const a = raw.split('-').map(Number);
+    y = a[0]; m = a[1]; d = a[2];
+  }
+  const cy = now.getFullYear();
+  const y0 = Math.min(cy - 6, y - 2);
+  const y1 = Math.max(cy + 10, y + 2);
+  dpYears = [];
+  for(let i = y0; i <= y1; i++) dpYears.push(i);
+  document.getElementById('dateTitle').textContent = target === 'start' ? '选择起期' : '选择止期';
+  renderDateColumns(y, m, d);
+  document.getElementById('dateMask').classList.add('open');
+  setTimeout(() => {
+    scrollDateCol('colYear', dpYears.indexOf(y));
+    scrollDateCol('colMonth', m - 1);
+    scrollDateCol('colDay', Math.min(d, dpDaysInMonth(y, m)) - 1);
+  }, 30);
+}
+function renderDateColumns(y, m, d){
+  document.getElementById('colYear').innerHTML = dpYears.map(v => `<div class="date-item">${v}年</div>`).join('');
+  document.getElementById('colMonth').innerHTML = Array.from({length:12}, (_, i) => `<div class="date-item">${i+1}月</div>`).join('');
+  const dim = dpDaysInMonth(y, m);
+  document.getElementById('colDay').innerHTML = Array.from({length:dim}, (_, i) => `<div class="date-item">${i+1}日</div>`).join('');
+}
+function scrollDateCol(id, idx){
+  const col = document.getElementById(id);
+  if(!col) return;
+  const max = Math.max(0, col.scrollHeight - 220);
+  col.scrollTop = Math.max(0, Math.min(max, idx * 44));
+}
+function dateColIndex(id, count){
+  const col = document.getElementById(id);
+  const max = Math.max(0, col.scrollHeight - 220);
+  const idx = Math.round(Math.max(0, Math.min(max, col.scrollTop)) / 44);
+  return Math.max(0, Math.min(count - 1, idx));
+}
+function closeDatePicker(){
+  document.getElementById('dateMask').classList.remove('open');
+}
+function confirmDate(){
+  const y = dpYears[dateColIndex('colYear', dpYears.length)];
+  const m = dateColIndex('colMonth', 12) + 1;
+  const dayCount = document.getElementById('colDay').children.length;
+  let d = dateColIndex('colDay', dayCount) + 1;
+  const dim = dpDaysInMonth(y, m);
+  if(d > dim) d = dim;
+  const val = `${y}-${dpPad(m)}-${dpPad(d)}`;
+  if(dpTarget === 'end' && form.start && val < form.start){
+    return toast('止期不能早于起期');
+  }
+  if(dpTarget === 'start'){
+    form.start = val;
+    if(form.end && form.end < val){
+      form.end = '';
+      toast('起期已更新，请重新选择止期');
+    }
+  } else {
+    form.end = val;
+  }
+  document.getElementById('fStart').value = form.start || '';
+  document.getElementById('fEnd').value = form.end || '';
+  syncDates();
+  closeDatePicker();
+}
+
+/* 选择器 */
+function openProject(){
+  document.getElementById('pickTitle').textContent = '选择关联项目';
+  const clearItem = form.type !== '项目保险'
+    ? `<div class="pick ${!form.project?'on':''}" onclick="setProject('')">
+        <div><div>不关联项目</div><div class="sub">工伤保险、雇主责任险可不选关联项目</div></div>
+        ${!form.project?'<span class="ck">✓</span>':''}
+      </div>`
+    : '';
+  document.getElementById('pickBody').innerHTML = clearItem + PROJECTS.map(p => `<div class="pick ${form.project===p.id?'on':''}" onclick="setProject('${p.id}')">
+    <div><div>${p.name}</div><div class="sub">${p.code}</div></div>${form.project===p.id?'<span class="ck">✓</span>':''}
+  </div>`).join('');
+  document.getElementById('pickMask').classList.add('open');
+}
+function setProject(id){
+  if(form.project !== id){ form.contract=''; form.contractAmount=0; }
+  form.project = id;
+  closeMask('pickMask');
+  fillBasic(); syncTypeUI();
+}
+function openInsurer(){
+  document.getElementById('pickTitle').textContent = '选择保险公司';
+  document.getElementById('pickBody').innerHTML = INSURERS.map(n => `<div class="pick ${form.insurer===n?'on':''}" onclick="setInsurer('${n}')">
+    <div>${n}</div>${form.insurer===n?'<span class="ck">✓</span>':''}
+  </div>`).join('');
+  document.getElementById('pickMask').classList.add('open');
+}
+function setInsurer(n){ form.insurer = n; closeMask('pickMask'); fillBasic(); }
+function openContract(){
+  if(!form.project) return toast('请先选择关联项目');
+  const p = PROJECTS.find(x => x.id === form.project);
+  document.getElementById('pickTitle').textContent = '选择关联合同';
+  document.getElementById('pickBody').innerHTML = p.contracts.map(c => `<div class="pick ${form.contract===c.name?'on':''}" onclick="setContract('${c.name}',${c.amount})">
+    <div><div>${c.name}</div><div class="sub">合同金额 ¥${Number(c.amount).toLocaleString('zh-CN')}</div></div>
+    ${form.contract===c.name?'<span class="ck">✓</span>':''}
+  </div>`).join('');
+  document.getElementById('pickMask').classList.add('open');
+}
+function setContract(n, amt){
+  form.contract = n; form.contractAmount = amt;
+  closeMask('pickMask'); fillBasic(); syncTypeUI();
+}
+
+/* 人员 */
+function goPickPerson(){
+  localStorage.setItem('cj_insurance_formtype', form.type);
+  localStorage.setItem('cj_insurance_formproject', form.project);
+  saveDraft();
+  localStorage.setItem('cj_insurance_restore', '1');
+  location.href = '选择人员.html';
+}
+function syncPick(){
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(PICKKEY) || '[]'); } catch(e){ arr = []; }
+  if(!arr.length) return;
+  const isGs = form.type === '工伤保险';
+  const exist = new Set(form.persons.map(p => p.name));
+  arr.forEach(p => { if(!exist.has(p.name)) form.persons.push({ ...p, premium: isGs ? GS_DEFAULT_PREMIUM : 0 }); });
+  localStorage.removeItem(PICKKEY);
+  renderPersons();
+}
+window.addEventListener('pageshow', syncPick);
+
+function renderPersons(){
+  const wrap = document.getElementById('personList');
+  document.getElementById('personCount').textContent = `已选 ${form.persons.length} 人`;
+  if(!form.persons.length){
+    wrap.innerHTML = `<div class="p-empty">还没有添加人员<br>点下方“从劳务库选人”，支持按部门、姓名、工种筛选</div>`;
+  } else {
+    wrap.innerHTML = form.persons.map((p,i) => `<div class="p-item">
+      <div class="avatar">${p.name.slice(0,1)}</div>
+      <div class="p-main">
+        <div class="p-name">${p.name}</div>
+        <div class="p-sub">${p.dept || '项目一部'} · ${p.trade || '技工'} · ${p.age || '—'} 岁</div>
+      </div>
+      <div class="p-amt"><span style="font-size:11px;color:#98a2b3">¥</span><input type="number" inputmode="decimal" value="${Number(p.premium||0).toFixed(2)}" oninput="setPersonAmt(${i}, this.value)"></div>
+      <button class="p-del" onclick="removePerson(${i})">×</button>
+    </div>`).join('');
+  }
+  updatePersonSum();
+}
+function setPersonAmt(i, v){
+  form.persons[i].premium = Number(v || 0);
+  personManual = true;
+  updatePersonSum();
+}
+function removePerson(i){
+  form.persons.splice(i,1);
+  if(!form.persons.length) personManual = false;
+  renderPersons();
+}
+function updatePersonSum(){
+  const sum = form.persons.reduce((a,b) => a + Number(b.premium||0), 0);
+  if(form.type === '工伤保险') syncGsPremium();
+  document.getElementById('personSum').textContent = '¥' + sum.toFixed(2);
+  const diff = Number(form.premium||0) - sum;
+  const el = document.getElementById('personDiff');
+  if(!form.persons.length){ el.innerHTML = ''; return; }
+  if(form.type === '雇主责任险' && Number(form.premium || 0) <= 0){
+    el.innerHTML = '<span class="diff">待填写整单保费</span>';
+    return;
+  }
+  if(form.type === '雇主责任险' && form.persons.some(p => Number(p.premium || 0) <= 0)){
+    el.innerHTML = '<span class="diff">待分摊</span>';
+    return;
+  }
+  if(Math.abs(diff) < 0.01) el.innerHTML = '<span class="ok">✓ 与整单保费一致</span>';
+  else el.innerHTML = `<span class="diff">差 ¥${Math.abs(diff).toFixed(2)}</span>`;
+}
+function splitPremium(){
+  if(form.type !== '雇主责任险') return;
+  const n = form.persons.length;
+  if(!n) return toast('请先添加人员');
+  const total = Number(form.premium || 0);
+  if(total <= 0) return toast('请先填写整单保费');
+  const each = Math.floor(total / n * 100) / 100;
+  let rest = Math.round((total - each * n) * 100) / 100;
+  form.persons.forEach((p,i) => { p.premium = i === n-1 ? Math.round((each + rest)*100)/100 : each; });
+  personManual = false;
+  renderPersons();
+  toast('已分摊给 ' + n + ' 人');
+}
+
+/* 外包方 */
+function openTeams(){
+  pickTeams = form.teams.map(t => t.name);
+  renderTeamPick();
+  document.getElementById('teamMask').classList.add('open');
+}
+function renderTeamPick(){
+  document.getElementById('teamPickBody').innerHTML = TEAMS.map(t => `<div class="pick ${pickTeams.includes(t.name)?'on':''}" onclick="toggleTeam('${t.name}')">
+    <div><div>${t.name}</div><div class="sub">负责人 ${t.leader}</div></div>
+    ${pickTeams.includes(t.name)?'<span class="ck">✓</span>':''}
+  </div>`).join('');
+}
+function toggleTeam(name){
+  if(pickTeams.includes(name)) pickTeams = pickTeams.filter(x => x !== name);
+  else pickTeams.push(name);
+  renderTeamPick();
+}
+function confirmTeams(){
+  const old = {};
+  form.teams.forEach(t => old[t.name] = t.amount);
+  form.teams = pickTeams.map(n => ({ name:n, amount: old[n] || 0, status:'待核销' }));
+  closeMask('teamMask');
+  renderTeams();
+}
+function renderTeams(){
+  const wrap = document.getElementById('teamList');
+  if(!form.teams.length){
+    wrap.innerHTML = `<div class="p-empty">未选择外包施工队<br>如保费由公司全额承担，可直接下一步</div>`;
+  } else {
+    wrap.innerHTML = form.teams.map((t,i) => `<div class="team-item">
+      <div class="t-top"><span class="t-name">${t.name}</span><span class="t-status">待核销</span></div>
+      <div class="t-bottom">
+        <span>分摊保费</span>
+        <input type="number" inputmode="decimal" value="${Number(t.amount||0).toFixed(2)}" oninput="setTeamAmt(${i}, this.value)">
+        <span>元</span>
+        <button class="del" onclick="removeTeam(${i})">删除</button>
+      </div>
+    </div>`).join('');
+  }
+  updateTeamSum();
+}
+function setTeamAmt(i,v){ form.teams[i].amount = Number(v||0); updateTeamSum(); }
+function removeTeam(i){ form.teams.splice(i,1); renderTeams(); }
+function updateTeamSum(){
+  const sum = form.teams.reduce((a,b) => a + Number(b.amount||0), 0);
+  document.getElementById('teamSum').textContent = '¥' + sum.toFixed(2);
+  const diff = Number(form.premium||0) - sum;
+  const el = document.getElementById('teamDiff');
+  if(!form.teams.length){ el.innerHTML = ''; return; }
+  if(diff < -0.01) el.innerHTML = `<span class="diff">超出 ¥${Math.abs(diff).toFixed(2)}</span>`;
+  else el.innerHTML = `<span class="ok">剩余 ¥${diff.toFixed(2)}</span>`;
+}
+
+/* 附件 */
+function renderFiles(){
+  document.getElementById('fileCount').textContent = `选填 · 已上传 ${form.files.length} 个`;
+  const grid = document.getElementById('fileGrid');
+  grid.innerHTML = form.files.map((f,i) => `<div class="file-box">
+    <button class="fb-del" onclick="delFile(${i})">×</button>
+    <div class="fb-ic">${f.cat==='保费发票'?'¥':(f.cat==='人员清单'?'≡':'▤')}</div>
+    <div class="fb-name">${f.name}</div>
+  </div>`).join('') + `<div class="upload-box" onclick="addFile()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    <span>拍照 / 上传</span>
+  </div>`;
+}
+function addFile(){
+  const seq = form.files.length + 1;
+  form.files.push({ name:`附件-${seq}.jpg`, cat:'保单附件' });
+  renderFiles();
+  toast('已添加：附件-' + seq + '.jpg');
+}
+function delFile(i){ form.files.splice(i,1); renderFiles(); }
+
+/* 提交与草稿 */
+function buildPolicy(status){
+  const list = readList();
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  const dateStr = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}`;
+  const sameDay = list.filter(x => x.no.indexOf('BXBD' + dateStr) === 0).length;
+  const no = `BXBD${dateStr}${String(sameDay+1).padStart(4,'0')}`;
+  return {
+    id: (mode === 'edit' && editId) ? editId : 'p' + Date.now(),
+    no: (mode === 'edit' && editId) ? (list.find(x=>x.id===editId)||{}).no : no,
+    type: form.type, project: form.project, insurer: form.insurer,
+    amount: Number(form.amount || 0), rate: Number(form.rate || 0), premium: Number(form.premium || 0),
+    start: form.start, end: form.end,
+    source: mode === 'renew' ? '续保生成' : '手动创建',
+    status, node: status === 'draft' ? '' : '项目经理 李志强',
+    personList: form.persons.map(p => p.name),
+    personPremiums: form.persons.map(p => Number(p.premium || 0)),
+    personDetails: form.persons.map(p => ({ name:p.name, dept:p.dept, trade:p.trade, age:p.age, idno:p.idno })),
+    teams: form.teams.map(t => ({ name:t.name, amount:Number(t.amount||0), status:'待核销' })),
+    files: form.files.map(f => ({ name:f.name, cat:f.cat })),
+    creator: '张伟', created: `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    contract: form.contract, contractAmount: Number(form.contractAmount||0), remark: form.remark, reject:''
+  };
+}
+function saveDraftPolicy(){
+  let old = null;
+  if(mode === 'edit' && editId){
+    old = readList().find(x => x.id === editId);
+    if(!old || old.status !== 'draft') return toast('已提交的保单不能存为草稿');
+  }
+  const obj = buildPolicy('draft');
+  if(old) obj.created = old.created || obj.created;
+  const list = readList();
+  if(mode === 'edit' && editId){
+    const i = list.findIndex(x => x.id === editId);
+    if(i >= 0) list[i] = obj; else list.unshift(obj);
+  } else {
+    list.unshift(obj);
+  }
+  localStorage.setItem(KEY, JSON.stringify(list));
+  localStorage.setItem('cj_insurance_current', obj.id);
+  localStorage.removeItem('cj_insurance_draft');
+  sessionStorage.setItem('cj_insurance_flash', obj.id);
+  sessionStorage.setItem('cj_insurance_flash_msg', '草稿已保存，可在列表继续编辑');
+  location.replace('保险台账.html');
+}
+function askDeleteDraft(){
+  if(!currentDraft || !editId) return;
+  document.getElementById('delMask').classList.add('open');
+}
+function deleteDraft(){
+  const list = readList();
+  const i = list.findIndex(x => x.id === editId);
+  if(i < 0 || list[i].status !== 'draft'){
+    closeMask('delMask');
+    return toast('仅待审批草稿可删除');
+  }
+  const no = list[i].no;
+  list.splice(i, 1);
+  localStorage.setItem(KEY, JSON.stringify(list));
+  if(localStorage.getItem('cj_insurance_current') === editId) localStorage.removeItem('cj_insurance_current');
+  sessionStorage.setItem('cj_insurance_notice', no + ' 已删除');
+  location.replace('保险台账.html');
+}
+function submit(){
+  const obj = buildPolicy('approving');
+  const list = readList();
+  if(mode === 'edit' && editId){
+    const i = list.findIndex(x => x.id === editId);
+    if(i >= 0) list[i] = obj; else list.unshift(obj);
+  } else {
+    list.unshift(obj);
+  }
+  localStorage.setItem(KEY, JSON.stringify(list));
+  localStorage.setItem('cj_insurance_current', obj.id);
+  localStorage.removeItem('cj_insurance_draft');
+  createdId = obj.id;
+  sessionStorage.setItem('cj_insurance_flash', obj.id);
+  sessionStorage.setItem('cj_insurance_flash_msg', '保单已提交，列表已刷新');
+  location.replace('保险台账.html');
+}
+function viewCreated(){
+  localStorage.setItem('cj_insurance_current', createdId);
+  location.href = '保单详情.html';
+}
+
+function closeMask(id){ document.getElementById(id).classList.remove('open'); }
+function goBack(){ location.href = '保险台账.html'; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+init();
+showStep(cur);
+</script>
+</body>
+</html>

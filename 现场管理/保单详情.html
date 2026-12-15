@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>保单详情 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f4f6f9; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; min-width:80px; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:80px; text-align:right; font-size:14px; color:#2b7cff; cursor:pointer; }
+
+  .body { flex:1; overflow-y:auto; background:#f4f6f9; padding-bottom:24px; }
+  .body::-webkit-scrollbar { display:none; }
+
+  .hero { margin:12px 12px 0; background:#fff; border-radius:14px; padding:15px 15px 0; border:1px solid #eef1f6; overflow:hidden; }
+  .h-top { display:flex; align-items:center; gap:6px; }
+  .badge { font-size:10px; padding:2px 7px; border-radius:7px; font-weight:600; flex:none; }
+  .t-proj { background:#eef4ff; color:#1d4ed8; }
+  .t-gs { background:#dcfce7; color:#15803d; }
+  .t-em { background:#f5edff; color:#7c3aed; }
+  .s-ok { background:#dcfce7; color:#15803d; }
+  .s-near { background:#fff7e6; color:#c2410c; }
+  .s-exp { background:#fee2e2; color:#dc2626; }
+  .s-appr { background:#e8f1ff; color:#1d4ed8; }
+  .s-rej { background:#fee2e2; color:#dc2626; }
+  .h-no { margin-left:auto; font-size:10px; color:#a7b0bd; font-family:Menlo,Consolas,monospace; }
+  .h-proj { font-size:17px; font-weight:700; color:#1f2937; line-height:1.4; margin-top:12px; }
+  .h-sub { font-size:11px; color:#98a2b3; margin-top:5px; }
+  .alert { display:flex; align-items:flex-start; gap:7px; margin-top:12px; margin-left:-15px; margin-right:-15px; padding:9px 15px; font-size:11px; line-height:1.5; }
+  .alert svg { flex:none; margin-top:1px; }
+  .alert.near { background:#fff8ed; color:#b45309; }
+  .alert.exp { background:#fef2f2; color:#b91c1c; }
+  .alert.appr { background:#eff6ff; color:#1d4ed8; }
+  .alert.ok { background:#f0fdf4; color:#15803d; }
+  .alert.rej { background:#fef2f2; color:#b91c1c; }
+
+  .money { margin:10px 12px 0; background:#fff; border-radius:14px; padding:14px 0; display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #eef1f6; }
+  .m-item { text-align:center; position:relative; }
+  .m-item::before { content:""; position:absolute; left:0; top:3px; bottom:3px; width:1px; background:#f0f2f6; }
+  .m-item:first-child::before { display:none; }
+  .m-item span { display:block; font-size:10px; color:#98a2b3; }
+  .m-item b { display:block; font-size:16px; color:#1f2937; margin-top:5px; font-weight:700; }
+  .m-item b.red { color:#dc2626; }
+
+  .card { margin:10px 12px 0; background:#fff; border-radius:14px; padding:14px 15px; border:1px solid #eef1f6; }
+  .card-title { font-size:13px; font-weight:600; color:#1f2937; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+  .card-title .tag { font-size:9px; color:#98a2b3; font-weight:400; }
+  .row { display:flex; padding:8px 0; font-size:13px; line-height:1.5; }
+  .row .k { flex:none; width:82px; color:#98a2b3; }
+  .row .v { flex:1; min-width:0; color:#222; text-align:right; word-break:break-all; }
+  .row .v.strong { font-weight:600; }
+  .row .v.mono { font-family:Menlo,Consolas,monospace; font-size:12px; }
+  .row .v.link { color:#2b7cff; }
+
+  .tabs { display:flex; margin:10px 12px 0; background:#fff; border-radius:14px 14px 0 0; border:1px solid #eef1f6; border-bottom:0; padding:0 4px; }
+  .tab { flex:1; text-align:center; padding:13px 0 10px; font-size:13px; color:#66707c; cursor:pointer; position:relative; }
+  .tab.on { color:#2b7cff; font-weight:600; }
+  .tab.on::after { content:""; position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:26px; height:3px; border-radius:2px; background:#2b7cff; }
+  .tab em { font-style:normal; font-size:10px; color:#98a2b3; margin-left:2px; }
+
+  .panel { margin:0 12px; background:#fff; border-radius:0 0 14px 14px; border:1px solid #eef1f6; border-top:0; padding:4px 15px 14px; min-height:150px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; padding:10px 0; font-size:11px; color:#98a2b3; border-bottom:1px solid #f4f5f7; }
+  .panel-head b { color:#dc2626; font-weight:700; font-size:13px; }
+  .person { display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid #f4f5f7; }
+  .person:last-child { border-bottom:0; }
+  .avatar { width:34px; height:34px; border-radius:10px; background:#eef4ff; color:#2b7cff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:600; flex:none; }
+  .p-info { flex:1; min-width:0; }
+  .p-name { font-size:13px; font-weight:600; color:#222; }
+  .p-id { font-size:10px; color:#a7b0bd; margin-top:3px; font-family:Menlo,Consolas,monospace; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .p-amt { font-size:13px; color:#dc2626; font-weight:600; }
+  .p-tag { font-size:9px; color:#15803d; background:#dcfce7; border-radius:6px; padding:2px 5px; margin-left:4px; }
+  .p-end { font-size:9px; color:#98a2b3; margin-top:3px; }
+  .p-side { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex:none; }
+  .p-change { height:25px; padding:0 10px; border:1px solid #bcd4fb; border-radius:7px; background:#f7faff; color:#2b7cff; font-size:10px; font-weight:600; cursor:pointer; }
+  .panel-tip { font-size:10px; color:#98a2b3; line-height:1.5; padding:8px 0 0; }
+
+  .team { display:flex; align-items:center; padding:11px 0; border-bottom:1px solid #f4f5f7; }
+  .team:last-child { border-bottom:0; }
+  .team .t-name { font-size:13px; color:#222; font-weight:500; }
+  .team .t-sub { font-size:10px; color:#98a2b3; margin-top:3px; }
+  .team .t-amt { margin-left:auto; text-align:right; }
+  .team .t-amt b { font-size:13px; color:#1f2937; }
+  .team .t-amt span { display:block; font-size:9px; color:#c2410c; margin-top:2px; }
+
+  .files { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding-top:12px; }
+  .file { background:#f8fafc; border:1px solid #eef1f6; border-radius:10px; padding:11px; cursor:pointer; }
+  .file .fic { width:32px; height:32px; border-radius:8px; background:#eef4ff; color:#2b7cff; display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .file .fname { font-size:11px; color:#222; line-height:1.4; height:31px; overflow:hidden; }
+  .file .fcat { font-size:9px; color:#98a2b3; margin-top:4px; }
+  .file .fprev { font-size:10px; color:#2b7cff; margin-top:7px; }
+
+  .timeline { padding:12px 0 4px; }
+  .tl { display:flex; gap:10px; position:relative; padding-bottom:16px; }
+  .tl:last-child { padding-bottom:0; }
+  .tl .dot { width:18px; flex:none; display:flex; justify-content:center; position:relative; }
+  .tl .dot i { width:9px; height:9px; border-radius:50%; background:#d7dde6; margin-top:4px; z-index:1; }
+  .tl.done .dot i { background:#16a34a; }
+  .tl.cur .dot i { background:#2b7cff; box-shadow:0 0 0 4px #e8f1ff; }
+  .tl.rej .dot i { background:#dc2626; }
+  .tl:not(:last-child) .dot::after { content:""; position:absolute; top:15px; bottom:-16px; width:1px; background:#eef1f5; }
+  .tl-body { flex:1; min-width:0; padding-bottom:2px; }
+  .tl-title { font-size:13px; color:#222; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .tl-title .oa { font-size:9px; color:#2b7cff; background:#eef4ff; padding:1px 5px; border-radius:5px; font-weight:500; }
+  .tl-sub { font-size:11px; color:#98a2b3; margin-top:4px; }
+  .tl-note { font-size:11px; color:#b91c1c; background:#fef2f2; border-radius:6px; padding:6px 8px; margin-top:6px; line-height:1.5; }
+  .tl-time { font-size:10px; color:#a7b0bd; margin-top:4px; }
+
+  .empty { padding:36px 10px; text-align:center; font-size:12px; color:#a7b0bd; line-height:1.8; }
+  .empty b { display:block; font-size:14px; color:#66707c; margin-bottom:5px; }
+
+  .actionbar { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #f0f0f0; padding:10px 14px 14px; display:none; gap:10px; z-index:20; }
+  .actionbar.show { display:flex; }
+  .btn { height:44px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; border:0; }
+  .btn.primary { flex:1.4; background:#2b7cff; color:#fff; }
+  .btn.secondary { flex:1; background:#fff; color:#2b7cff; border:1px solid #c8ddff; }
+  .btn.danger { flex:1; background:#fff; color:#dc2626; border:1px solid #fecaca; }
+
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; align-items:flex-end; }
+  .mask.open { display:flex; }
+  .sheet { background:#fff; width:100%; max-height:80%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
+  .sheet-head { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; }
+  .sheet-title { font-size:16px; font-weight:600; color:#222; }
+  .sheet-close { font-size:13px; color:#98a2b3; cursor:pointer; }
+  .sheet-body { flex:1; overflow-y:auto; padding:14px 16px; }
+  .sheet-foot { padding:10px 16px 16px; display:flex; gap:10px; }
+
+  .oa-box { background:#f8fafc; border:1px solid #eef1f6; border-radius:10px; padding:12px; font-size:12px; color:#66707c; line-height:1.8; }
+  .oa-box b { color:#222; }
+  .oa-flow { margin-top:10px; display:flex; flex-direction:column; gap:8px; }
+  .oa-step { display:flex; align-items:center; gap:8px; font-size:12px; color:#66707c; }
+  .oa-step i { width:6px; height:6px; border-radius:50%; background:#d7dde6; }
+  .oa-step.cur { color:#1d4ed8; font-weight:600; }
+  .oa-step.cur i { background:#2b7cff; }
+  .oa-step.done { color:#15803d; }
+  .oa-step.done i { background:#16a34a; }
+  .oa-note { margin-top:12px; font-size:11px; color:#98a2b3; line-height:1.6; }
+
+  .act-item { display:flex; align-items:center; gap:10px; padding:14px 2px; border-bottom:1px solid #f4f5f7; font-size:14px; color:#222; cursor:pointer; }
+  .act-item:last-child { border-bottom:0; }
+  .act-item.danger { color:#dc2626; }
+  .act-item .ico { width:26px; height:26px; border-radius:7px; background:#f2f5fa; display:flex; align-items:center; justify-content:center; color:#66707c; }
+
+  .preview { position:absolute; inset:0; background:rgba(15,23,42,.94); z-index:70; display:none; flex-direction:column; }
+  .preview.open { display:flex; }
+  .pv-head { height:56px; display:flex; align-items:center; justify-content:space-between; padding:0 16px; color:#fff; font-size:14px; }
+  .pv-close { font-size:13px; color:#cbd5e1; cursor:pointer; }
+  .pv-body { flex:1; display:flex; align-items:center; justify-content:center; padding:20px; }
+  .pv-paper { width:250px; height:340px; background:#fff; border-radius:4px; padding:20px 18px; color:#334155; box-shadow:0 12px 40px rgba(0,0,0,.4); }
+  .pv-paper .pv-t { font-size:15px; font-weight:700; text-align:center; margin-bottom:14px; letter-spacing:2px; }
+  .pv-line { height:8px; background:#eef2f7; border-radius:3px; margin-top:11px; }
+  .pv-line.w60 { width:60%; }
+  .pv-line.w80 { width:80%; }
+  .pv-stamp { margin-top:26px; margin-left:auto; width:64px; height:64px; border:2px solid #fca5a5; border-radius:50%; color:#f87171; font-size:10px; display:flex; align-items:center; justify-content:center; text-align:center; transform:rotate(-12deg); line-height:1.2; }
+  .pv-tip { text-align:center; color:#94a3b8; font-size:11px; padding-bottom:24px; }
+
+  .toast { position:absolute; left:50%; bottom:96px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:13px; padding:9px 16px; border-radius:18px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:80; max-width:300px; text-align:center; line-height:1.5; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goList()">‹ 保险管理</span>
+    <span class="title">保单详情</span>
+    <span class="right" onclick="openActions()">更多</span>
+  </div>
+
+  <div class="body" id="body"></div>
+  <div class="actionbar" id="actionbar"></div>
+
+  <div class="mask" id="oaMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">OA 审批</div>
+        <div class="sheet-close" onclick="closeMask('oaMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="oaBody"></div>
+      <div class="sheet-foot">
+        <button class="btn secondary" onclick="closeMask('oaMask')">返回</button>
+        <button class="btn primary" onclick="toast('原型演示：审批动作在 OA 中完成')">打开 OA 审批单</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mask" id="actMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">更多操作</div>
+        <div class="sheet-close" onclick="closeMask('actMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="actBody"></div>
+    </div>
+  </div>
+
+  <div class="mask" id="cfmMask">
+    <div class="sheet" style="max-height:none">
+      <div class="sheet-head">
+        <div class="sheet-title" id="cfmTitle">确认</div>
+        <div class="sheet-close" onclick="closeMask('cfmMask')">关闭</div>
+      </div>
+      <div class="sheet-body">
+        <div id="cfmDesc" style="font-size:13px;color:#66707c;line-height:1.8"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn secondary" onclick="closeMask('cfmMask')">取消</button>
+        <button class="btn primary" onclick="doConfirm()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview" id="preview">
+    <div class="pv-head">
+      <span id="pvName">保单影像</span>
+      <span class="pv-close" onclick="closePreview()">关闭</span>
+    </div>
+    <div class="pv-body">
+      <div class="pv-paper">
+        <div class="pv-t">保险单</div>
+        <div class="pv-line w80"></div>
+        <div class="pv-line"></div>
+        <div class="pv-line"></div>
+        <div class="pv-line w60"></div>
+        <div class="pv-line"></div>
+        <div class="pv-line w80"></div>
+        <div class="pv-stamp">郴江电力<br>保单专用章</div>
+      </div>
+    </div>
+    <div class="pv-tip">原型示意，正式环境展示上传的保单影像</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const KEY = 'cj_insurance_policies_v1';
+const CURRENT = 'cj_insurance_current';
+const TODAY = new Date(2026, 11, 15);
+const PROJECTS = {
+  yl:'园垄线10kV线路改造工程',
+  zd:'珠东线配电自动化改造',
+  bh:'北湖区国网配电项目'
+};
+
+let policies = [];
+let p = null;
+let tab = 'persons';
+let confirmAction = null;
+
+function init(){
+  try { policies = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ policies = []; }
+  let replaceDone = null;
+  try {
+    replaceDone = JSON.parse(sessionStorage.getItem('cj_insurance_replace_done') || 'null');
+    sessionStorage.removeItem('cj_insurance_replace_done');
+  } catch(e){}
+  const id = localStorage.getItem(CURRENT);
+  p = policies.find(x => x.id === id) || policies[0];
+  if(!p){ location.replace('保险台账.html'); return; }
+  render();
+  if(replaceDone && replaceDone.id === p.id){
+    setTimeout(() => toast(`已更换为 ${replaceDone.name}，保险到期日继承至 ${replaceDone.end}`), 260);
+  }
+}
+
+function daysLeft(end){
+  const d = new Date(end + 'T00:00:00');
+  return Math.ceil((d - TODAY) / 86400000);
+}
+function status(p){
+  if(p.status === 'approving') return { key:'appr', label:'审批中', cls:'s-appr' };
+  if(p.status === 'rejected') return { key:'rej', label:'已驳回', cls:'s-rej' };
+  const d = daysLeft(p.end);
+  if(d < 0) return { key:'exp', label:'已过期', cls:'s-exp', days:d };
+  if(d <= 30) return { key:'near', label:'临期 ' + d + ' 天', cls:'s-near', days:d };
+  return { key:'ok', label:'在保', cls:'s-ok', days:d };
+}
+function typeCls(t){ return t === '项目保险' ? 't-proj' : (t === '工伤保险' ? 't-gs' : 't-em'); }
+function money(n){ return Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function moneyShort(n){ return n >= 10000 ? (n/10000).toLocaleString('zh-CN') + ' 万' : money(n); }
+function pname(id){ if(!id) return '未关联项目'; return PROJECTS[id] || '—'; }
+
+function alertBar(){
+  const s = status(p);
+  if(s.key === 'appr') return `<div class="alert appr">${iconInfo()}<span>OA 审批中，当前节点：${p.node || '项目经理'}。审批结果将自动回传。</span></div>`;
+  if(s.key === 'rej') return `<div class="alert rej">${iconWarn()}<span>审批被驳回：${p.reject || '请修改后重新提交'}</span></div>`;
+  if(s.key === 'exp') return `<div class="alert exp">${iconWarn()}<span>已过期 ${Math.abs(s.days)} 天，该保单人员处于脱保状态，请尽快续保。</span></div>`;
+  if(s.key === 'near') return `<div class="alert near">${iconWarn()}<span>还有 ${s.days} 天到期，建议提前办理续保，避免脱保。</span></div>`;
+  return `<div class="alert ok">${iconCheck()}<span>保障中，距离到期还有 ${s.days} 天。</span></div>`;
+}
+function iconInfo(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>'; }
+function iconWarn(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17v.5"/></svg>'; }
+function iconCheck(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>'; }
+
+function render(){
+  const s = status(p);
+  const persons = p.personList || [];
+  const teams = p.teams || [];
+  const files = p.files || [];
+
+  document.getElementById('body').innerHTML = `
+    <div class="hero">
+      <div class="h-top">
+        <span class="badge ${typeCls(p.type)}">${p.type}</span>
+        <span class="badge ${s.cls}">${s.label}</span>
+        <span class="h-no">${p.no}</span>
+      </div>
+      <div class="h-proj">${pname(p.project)}</div>
+      <div class="h-sub">${p.insurer} · 来源 ${p.source}</div>
+      ${alertBar()}
+    </div>
+
+    <div class="money">
+      <div class="m-item"><span>保险金额</span><b>${p.amount>0 ? moneyShort(p.amount) : '—'}</b></div>
+      <div class="m-item"><span>保险费率</span><b>${Number(p.rate||0).toFixed(2)}%</b></div>
+      <div class="m-item"><span>保费</span><b class="red">¥${money(p.premium)}</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">基本信息 <span class="tag">与 PC 后台同一套字段</span></div>
+      <div class="row"><div class="k">关联项目</div><div class="v">${pname(p.project)}</div></div>
+      <div class="row"><div class="k">保险公司</div><div class="v">${p.insurer}</div></div>
+      <div class="row"><div class="k">保险期限</div><div class="v">${p.start} 至 ${p.end}</div></div>
+      ${p.type === '项目保险' ? `
+        <div class="row"><div class="k">关联合同</div><div class="v ${p.contract?'':'link'}">${p.contract || '未关联合同'}</div></div>
+        <div class="row"><div class="k">合同金额</div><div class="v">${p.contractAmount ? '¥' + money(p.contractAmount) : '—'}</div></div>` : ''}
+      <div class="row"><div class="k">系统单号</div><div class="v mono">${p.no}</div></div>
+      <div class="row"><div class="k">来源</div><div class="v">${p.source}</div></div>
+      <div class="row"><div class="k">创建信息</div><div class="v">${p.creator} · ${p.created}</div></div>
+      ${p.remark ? `<div class="row"><div class="k">备注</div><div class="v">${p.remark}</div></div>` : ''}
+    </div>
+
+    <div class="tabs">
+      <div class="tab ${tab==='persons'?'on':''}" onclick="setTab('persons')">人员明细<em>${persons.length}</em></div>
+      <div class="tab ${tab==='teams'?'on':''}" onclick="setTab('teams')">外包分摊<em>${teams.length}</em></div>
+      <div class="tab ${tab==='files'?'on':''}" onclick="setTab('files')">附件<em>${files.length}</em></div>
+    </div>
+    <div class="panel" id="panel">${panelHtml()}</div>
+  `;
+
+  const bar = document.getElementById('actionbar');
+  const actions = actionHtml(s);
+  bar.innerHTML = actions;
+  bar.classList.toggle('show', !!actions);
+  document.getElementById('body').style.paddingBottom = actions ? '80px' : '24px';
+}
+function actionHtml(s){
+  if(s.key === 'appr'){
+    return `<button class="btn secondary" onclick="toast('已发送催办提醒给 ${p.node || '审批人'}')">催办</button>
+            <button class="btn primary" onclick="openOa()">查看 OA 审批单</button>`;
+  }
+  if(s.key === 'rej'){
+    return `<button class="btn secondary" onclick="toast('驳回原因：${(p.reject||'').replace(/'/g,'')}')">查看驳回原因</button>
+            <button class="btn primary" onclick="goEdit()">修改重提</button>`;
+  }
+  return '';
+}
+function panelHtml(){
+  if(tab === 'persons') return personsHtml();
+  if(tab === 'teams') return teamsHtml();
+  return filesHtml();
+}
+function personsHtml(){
+  const persons = p.personList || [];
+  if(p.type === '项目保险') return `<div class="empty"><b>项目保险不关联人员名单</b>被保对象为工程项目本身，人员参保请使用工伤保险或雇主责任险。</div>`;
+  if(!persons.length) return `<div class="empty"><b>还没有添加人员</b>点下方按钮从劳务库选择人员。</div>`;
+  const each = (p.premium / persons.length) || 0;
+  const amounts = (p.personPremiums && p.personPremiums.length === persons.length)
+    ? p.personPremiums
+    : persons.map((x,i) => i === persons.length-1 ? Number((p.premium - each*(persons.length-1)).toFixed(2)) : Number(each.toFixed(2)));
+  const details = p.personDetails || [];
+  const canChange = p.type === '雇主责任险' && daysLeft(p.end) >= 0;
+  return `<div class="panel-head"><span>共 ${persons.length} 人</span><span>保费合计 <b>¥${money(p.premium)}</b></span></div>
+    ${p.type === '雇主责任险' ? `<div class="panel-tip">${canChange ? `保单未到期，可更换人员；新人员继承本保单到期日 ${p.end}` : '保单已到期，人员不可变更。'}</div>` : ''}
+    ${persons.map((n,i) => {
+      const d = details[i];
+      const endText = (d && d.end) || p.end;
+      return `<div class="person">
+        <div class="avatar">${n.slice(0,1)}</div>
+        <div class="p-info">
+          <div class="p-name">${n}<span class="p-tag">已参保</span></div>
+          <div class="p-id">${d ? `${d.dept} · ${d.trade} · ${d.age} 岁 · ${d.idno}` : `4310***********${String(1200+i).slice(-4)} · ${['技工','副工','仓管','安全员'][i%4]}`}</div>
+          ${p.type === '雇主责任险' ? `<div class="p-end">保险至 ${endText}</div>` : ''}
+        </div>
+        <div class="p-side">
+          <div class="p-amt">¥${money(amounts[i])}</div>
+          ${canChange ? `<button class="p-change" onclick="changePerson(${i})">更换</button>` : ''}
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+function changePerson(i){
+  if(p.type !== '雇主责任险') return;
+  if(daysLeft(p.end) < 0) return toast('保单已到期，人员不可变更');
+  location.href = `选择人员.html?mode=replace&id=${encodeURIComponent(p.id)}&index=${i}`;
+}
+function teamsHtml(){
+  const teams = p.teams || [];
+  if(!teams.length) return `<div class="empty"><b>暂无外包方分摊</b>该项目未选择外包施工队，或保费由公司全额承担。</div>`;
+  return `<div class="panel-head"><span>按施工队分摊</span><span>合计 <b>¥${money(teams.reduce((a,b)=>a+b.amount,0))}</b></span></div>
+    ${teams.map(t => `<div class="team">
+      <div><div class="t-name">${t.name}</div><div class="t-sub">核销状态：${t.status}</div></div>
+      <div class="t-amt"><b>¥${money(t.amount)}</b><span>${t.status}</span></div>
+    </div>`).join('')}`;
+}
+function filesHtml(){
+  const files = p.files || [];
+  if(!files.length) return `<div class="empty"><b>还没有上传附件</b>建议至少上传一张保单正本。</div>`;
+  return `<div class="files">${files.map(f => `<div class="file" onclick="openPreview('${f.name}')">
+    <div class="fic">${fileIcon(f.cat)}</div>
+    <div class="fname">${f.name}</div>
+    <div class="fcat">${f.cat}</div>
+    <div class="fprev">点击预览</div>
+  </div>`).join('')}</div>`;
+}
+function fileIcon(cat){
+  if(cat === '保费发票') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></svg>';
+  if(cat === '人员清单') return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+}
+function setTab(t){ tab = t; render(); }
+
+function openOa(){
+  const s = status(p);
+  const cur = s.key === 'appr' ? 1 : (s.key === 'rej' ? 1 : 4);
+  const steps = [
+    { t:'保单登记', d:'张伟 · 已完成' },
+    { t:'项目经理审批', d:'李志强' + (s.key==='appr'?' · 审批中':(s.key==='rej'?' · 已驳回':' · 已通过')) },
+    { t:'保险专员备案', d:'王敏' + (cur>1?' · 已通过':' · 待处理') },
+    { t:'流程完成', d:cur>2?'已归档':'待处理' }
+  ];
+  document.getElementById('oaBody').innerHTML = `
+    <div class="oa-box">
+      <div>OA 审批单号：<b>OA-BX-${p.no.slice(4,12)}-${p.no.slice(-4)}</b></div>
+      <div>审批流程：<b>保单登记 → 项目经理审批 → 保险专员备案</b></div>
+      <div>当前节点：<b>${p.node || '项目经理'}</b></div>
+      <div class="oa-flow">${steps.map((x,i)=>`<div class="oa-step ${i<cur?'done':(i===cur?'cur':'')}"><i></i><span>${x.t} · ${x.d}</span></div>`).join('')}</div>
+    </div>
+    <div class="oa-note">审批动作在 OA 中完成。小程序只展示审批状态和节点，结果回传后自动更新保单与人员保险状态。</div>`;
+  document.getElementById('oaMask').classList.add('open');
+}
+function openActions(){
+  const items = [
+    { t:'复制系统单号', fn:`copyNo()` },
+    { t:'分享保单', fn:`toast('已复制分享链接')` },
+    { t:'查看操作日志', fn:`toast('原型演示：操作日志')` }
+  ];
+  document.getElementById('actBody').innerHTML = items.map(x=>`<div class="act-item" onclick="${x.fn}">
+    <div class="ico">${iconInfo()}</div><span>${x.t}</span>
+  </div>`).join('');
+  document.getElementById('actMask').classList.add('open');
+}
+function copyNo(){ toast('已复制 ' + p.no); closeMask('actMask'); }
+function closeMask(id){ document.getElementById(id).classList.remove('open'); }
+function openPreview(name){
+  document.getElementById('pvName').textContent = name;
+  document.getElementById('preview').classList.add('open');
+}
+function closePreview(){ document.getElementById('preview').classList.remove('open'); }
+
+function askRenew(){
+  confirmAction = 'renew';
+  document.getElementById('cfmTitle').textContent = '发起续保';
+  document.getElementById('cfmDesc').innerHTML = `将复制当前保单生成一张新单，起期接续原止期（${p.end} 次日），保额、费率、人员和附件默认沿用。<br><br>新单提交后进入 OA 审批，通过后原单标记为“已续保”。`;
+  document.getElementById('cfmMask').classList.add('open');
+}
+function goEdit(){
+  location.href = '新增保单.html?mode=edit&id=' + p.id;
+}
+function doConfirm(){
+  closeMask('cfmMask');
+  if(confirmAction === 'renew') location.href = '新增保单.html?mode=renew&id=' + p.id;
+}
+function goList(){ location.href = '保险台账.html'; }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('show'), 2000);
+}
+
+window.addEventListener('pageshow', () => { if(p) init(); });
+init();
+</script>
+</body>
+</html>

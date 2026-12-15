@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>选择人员 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f4f6f9; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; min-width:80px; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:80px; text-align:right; font-size:13px; color:#2b7cff; cursor:pointer; }
+  .navbar .right.disabled { color:#b8c1cd; pointer-events:none; }
+
+  .ctx { background:#eef4ff; padding:9px 14px; font-size:11px; color:#3b6ea8; display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .ctx b { font-weight:600; color:#1d4ed8; }
+  .ctx .dot { width:4px; height:4px; border-radius:50%; background:#93b4e8; }
+
+  .search-wrap { background:#fff; padding:10px 12px 8px; flex-shrink:0; }
+  .search { display:flex; align-items:center; gap:8px; height:36px; background:#f6f8fb; border:1px solid #e9edf3; border-radius:18px; padding:0 12px; }
+  .search input { flex:1; border:0; outline:none; background:transparent; font-size:13px; font-family:inherit; color:#222; }
+  .search input::placeholder { color:#a7b0bd; }
+  .depts { display:flex; gap:7px; overflow-x:auto; margin-top:9px; padding-bottom:2px; }
+  .depts::-webkit-scrollbar { display:none; }
+  .dept { flex:none; font-size:12px; color:#66707c; background:#f2f4f8; border:1px solid transparent; border-radius:12px; padding:5px 11px; cursor:pointer; }
+  .dept.on { background:#eef4ff; color:#2b7cff; border-color:#c8ddff; font-weight:600; }
+
+  .bar { display:flex; align-items:center; justify-content:space-between; padding:9px 14px 6px; font-size:11px; color:#98a2b3; flex-shrink:0; }
+  .bar .sel { color:#2b7cff; cursor:pointer; }
+  .bar .sel.off { color:#b8c1cd; pointer-events:none; }
+
+  .list { flex:1; overflow-y:auto; padding:0 12px 86px; }
+  .list::-webkit-scrollbar { display:none; }
+  .person { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #eef1f6; border-radius:12px; padding:12px 13px; margin-bottom:8px; cursor:pointer; }
+  .person.on { border-color:#9bc2ff; background:#f7faff; box-shadow:0 0 0 2px #e8f1ff inset; }
+  .ck { width:21px; height:21px; border-radius:50%; border:1.5px solid #d3dae4; flex:none; display:flex; align-items:center; justify-content:center; color:transparent; font-size:12px; font-weight:700; background:#fff; }
+  .person.on .ck { background:#2b7cff; border-color:#2b7cff; color:#fff; }
+  .avatar { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600; flex:none; }
+  .av0 { background:#eef4ff; color:#2b7cff; }
+  .av1 { background:#e8f8ee; color:#16a34a; }
+  .av2 { background:#fff4e8; color:#ea580c; }
+  .av3 { background:#f5edff; color:#7c3aed; }
+  .p-main { flex:1; min-width:0; }
+  .p-line { display:flex; align-items:center; gap:5px; }
+  .p-name { font-size:14px; font-weight:600; color:#222; }
+  .tag { font-size:9px; padding:1px 5px; border-radius:5px; font-weight:500; flex:none; }
+  .tag.own { background:#eef4ff; color:#1d4ed8; }
+  .tag.out { background:#fff7e6; color:#c2410c; }
+  .tag.lab { background:#f5edff; color:#7c3aed; }
+  .tag.ins { background:#dcfce7; color:#15803d; }
+  .p-sub { font-size:10px; color:#98a2b3; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .p-id { font-size:9px; color:#b0b8c4; margin-top:3px; font-family:Menlo,Consolas,monospace; }
+
+  .bottom { position:absolute; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #f0f0f0; padding:10px 14px 14px; display:flex; align-items:center; gap:12px; z-index:20; }
+  .b-left { flex:1; font-size:12px; color:#66707c; line-height:1.5; }
+  .b-left b { font-size:20px; color:#2b7cff; margin:0 2px; }
+  .b-left span { display:block; font-size:10px; color:#a7b0bd; }
+  .btn { height:44px; padding:0 30px; border-radius:10px; border:0; background:#2b7cff; color:#fff; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn:disabled { background:#c8d8ef; color:#fff; }
+
+  .empty { padding:60px 20px; text-align:center; color:#a7b0bd; font-size:12px; line-height:1.9; }
+  .empty b { display:block; color:#66707c; font-size:14px; margin-bottom:4px; }
+
+  .toast { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:12px; padding:9px 15px; border-radius:16px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:80; max-width:310px; text-align:center; line-height:1.5; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goBack()">‹ 返回</span>
+    <span class="title">选择人员</span>
+    <span class="right disabled" id="navDone" onclick="confirmPick()">确定</span>
+  </div>
+
+  <div class="ctx">
+    <span id="ctxProject">园垄线10kV线路改造工程</span>
+    <span class="dot"></span>
+    <b id="ctxType">工伤保险</b>
+    <span style="margin-left:auto;color:#6b93c9">劳务库实时数据</span>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#98a2b3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="kw" placeholder="搜索姓名 / 工种 / 手机号" oninput="render()">
+    </div>
+    <div class="depts" id="depts"></div>
+  </div>
+
+  <div class="bar">
+    <span>共 <b id="total" style="color:#66707c">0</b> 人，已选 <b id="selCount" style="color:#2b7cff">0</b> 人</span>
+    <span class="sel" id="selAll" onclick="selectAll()">全选当前</span>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="bottom">
+    <div class="b-left">
+      已选<b id="bCount">0</b>人
+      <span>已封存人员不在可选范围</span>
+    </div>
+    <button class="btn" id="bBtn" disabled onclick="confirmPick()">确定</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const PICKKEY = 'cj_insurance_pick';
+const TYPE_KEY = 'cj_insurance_formtype';
+const PROJECT_KEY = 'cj_insurance_formproject';
+const POLICY_KEY = 'cj_insurance_policies_v1';
+const PROJECTS = {
+  yl:'园垄线10kV线路改造工程',
+  zd:'珠东线配电自动化改造',
+  bh:'北湖区国网配电项目'
+};
+
+const PERSONS = [
+  { id:'u01', name:'刘建国', dept:'项目一部', trade:'技工', age:46, type:'自有', insured:true, idno:'431002********1234' },
+  { id:'u02', name:'李满宝', dept:'项目一部', trade:'副工', age:51, type:'自有', insured:false, idno:'431002********2251' },
+  { id:'u03', name:'曹小花', dept:'项目一部', trade:'安全员', age:38, type:'自有', insured:false, idno:'431002********3376' },
+  { id:'u04', name:'李林生', dept:'项目二部', trade:'技工', age:44, type:'外包', insured:false, idno:'431003********4412' },
+  { id:'u05', name:'梁志伟', dept:'项目二部', trade:'电工', age:35, type:'劳务', insured:false, idno:'431003********5527' },
+  { id:'u06', name:'胡敦成', dept:'项目二部', trade:'副工', age:49, type:'外包', insured:false, idno:'431003********6639' },
+  { id:'u07', name:'杨再建', dept:'运维部', trade:'高压电工', age:42, type:'自有', insured:false, idno:'431081********7745' },
+  { id:'u08', name:'李雄见', dept:'运维部', trade:'技工', age:39, type:'劳务', insured:false, idno:'431081********8850' },
+  { id:'u09', name:'罗恩权', dept:'运维部', trade:'仓管', age:47, type:'自有', insured:false, idno:'431081********9961' },
+  { id:'u10', name:'袁国良', dept:'项目一部', trade:'焊工', age:43, type:'外包', insured:true, idno:'431002********1078' },
+  { id:'u11', name:'王小荣', dept:'项目二部', trade:'安全员', age:36, type:'自有', insured:false, idno:'431003********2186' },
+  { id:'u12', name:'邝福华', dept:'运维部', trade:'电工', age:50, type:'劳务', insured:false, idno:'431081********3294' },
+  { id:'u13', name:'成海平', dept:'项目一部', trade:'副工', age:45, type:'外包', insured:false, idno:'431002********4301' },
+  { id:'u14', name:'黄外林', dept:'项目二部', trade:'技工', age:41, type:'自有', insured:false, idno:'431003********5419' }
+];
+
+let dept = '全部';
+let selected = new Set();
+let warned = new Set();
+let replaceMode = false;
+let replacePolicy = null;
+let replaceIndex = -1;
+let replaceCurrent = '';
+
+function init(){
+  const q = new URLSearchParams(location.search);
+  replaceMode = q.get('mode') === 'replace';
+  if(replaceMode){
+    replaceIndex = Number(q.get('index'));
+    try {
+      const list = JSON.parse(localStorage.getItem(POLICY_KEY) || '[]');
+      replacePolicy = list.find(x => x.id === q.get('id')) || null;
+    } catch(e){ replacePolicy = null; }
+    if(!replacePolicy || !replacePolicy.personList || replaceIndex < 0 || replaceIndex >= replacePolicy.personList.length){
+      location.replace('保险台账.html');
+      return;
+    }
+    replaceCurrent = replacePolicy.personList[replaceIndex] || '';
+    document.querySelector('.navbar .title').textContent = '更换人员';
+    document.getElementById('selAll').style.display = 'none';
+    document.querySelector('.b-left span').textContent = `新人员继承保险到期日：${replacePolicy.end}`;
+    document.getElementById('bBtn').textContent = '确认更换';
+    document.getElementById('ctxProject').textContent = replacePolicy.project ? (PROJECTS[replacePolicy.project] || '未关联项目') : '未关联项目';
+    document.getElementById('ctxType').textContent = replacePolicy.type;
+  } else {
+    const p = localStorage.getItem(PROJECT_KEY);
+    document.getElementById('ctxProject').textContent = p ? (PROJECTS[p] || '未关联项目') : '未关联项目';
+    document.getElementById('ctxType').textContent = localStorage.getItem(TYPE_KEY) || '工伤保险';
+  }
+  document.getElementById('depts').innerHTML = ['全部','项目一部','项目二部','运维部'].map(d =>
+    `<span class="dept ${dept===d?'on':''}" onclick="setDept('${d}')">${d}</span>`
+  ).join('');
+  render();
+}
+function setDept(d){ dept = d; init(); }
+function render(keepScroll){
+  const listEl = document.getElementById('list');
+  const st = listEl ? listEl.scrollTop : 0;
+  const kw = document.getElementById('kw').value.trim().toLowerCase();
+  const inPolicy = replaceMode ? new Set(replacePolicy.personList || []) : null;
+  const list = PERSONS.filter(p => {
+    if(replaceMode && inPolicy.has(p.name)) return false;
+    if(dept !== '全部' && p.dept !== dept) return false;
+    if(kw && (p.name + p.trade + p.idno).toLowerCase().indexOf(kw) < 0) return false;
+    return true;
+  });
+  document.getElementById('total').textContent = list.length;
+  const wrap = document.getElementById('list');
+  if(!list.length){
+    wrap.innerHTML = replaceMode
+      ? `<div class="empty"><b>没有可更换人员</b>本保单人员已排除，或换个部门、关键词试试</div>`
+      : `<div class="empty"><b>没有找到人员</b>换个部门或关键词试试</div>`;
+  } else {
+    wrap.innerHTML = list.map(p => {
+      const on = selected.has(p.id);
+      const typeCls = p.type === '自有' ? 'own' : (p.type === '外包' ? 'out' : 'lab');
+      return `<div class="person ${on?'on':''}" onclick="toggle('${p.id}')">
+        <div class="ck">✓</div>
+        <div class="avatar av${p.name.charCodeAt(0)%4}">${p.name.slice(0,1)}</div>
+        <div class="p-main">
+          <div class="p-line">
+            <span class="p-name">${p.name}</span>
+            <span class="tag ${typeCls}">${p.type}</span>
+            ${p.insured?'<span class="tag ins">已参保</span>':''}
+          </div>
+          <div class="p-sub">${p.dept} · ${p.trade} · ${p.age} 岁</div>
+          <div class="p-id">${p.idno}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  if(keepScroll && listEl) listEl.scrollTop = st;
+  updateBar();
+}
+function toggle(id){
+  const p = PERSONS.find(x => x.id === id);
+  if(replaceMode){
+    if(selected.has(id)) selected.delete(id);
+    else { selected.clear(); selected.add(id); }
+    render(true);
+    return;
+  }
+  if(selected.has(id)) selected.delete(id);
+  else {
+    selected.add(id);
+    if(p.insured && !warned.has(id)){
+      warned.add(id);
+      toast(`${p.name} 已有同类有效保单，请确认是否重复参保`);
+    }
+  }
+  render(true);
+}
+function updateBar(){
+  const n = selected.size;
+  document.getElementById('selCount').textContent = n;
+  document.getElementById('bCount').textContent = n;
+  const btn = document.getElementById('bBtn');
+  btn.disabled = n === 0;
+  const nav = document.getElementById('navDone');
+  nav.textContent = n ? `确定(${n})` : '确定';
+  nav.classList.toggle('disabled', n === 0);
+  document.getElementById('selAll').classList.toggle('off', false);
+}
+function selectAll(){
+  const kw = document.getElementById('kw').value.trim().toLowerCase();
+  const list = PERSONS.filter(p => {
+    if(dept !== '全部' && p.dept !== dept) return false;
+    if(kw && (p.name + p.trade + p.idno).toLowerCase().indexOf(kw) < 0) return false;
+    return true;
+  });
+  const allOn = list.every(p => selected.has(p.id));
+  if(allOn) list.forEach(p => selected.delete(p.id));
+  else list.forEach(p => selected.add(p.id));
+  render();
+}
+function confirmPick(){
+  if(!selected.size) return;
+  if(replaceMode){
+    if(selected.size !== 1) return;
+    const person = PERSONS.find(x => selected.has(x.id));
+    if(!person) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(POLICY_KEY) || '[]'); } catch(e){ list = []; }
+    const policy = list.find(x => x.id === replacePolicy.id);
+    if(!policy){ toast('保单不存在，请返回重试'); return; }
+    const today = new Date(); today.setHours(0,0,0,0);
+    if(new Date(policy.end + 'T00:00:00') < today){ toast('保单已到期，人员不可变更'); return; }
+    policy.personList = policy.personList || [];
+    policy.personList[replaceIndex] = person.name;
+    policy.personDetails = policy.personDetails || [];
+    const oldDetail = policy.personDetails[replaceIndex];
+    const inheritedEnd = (oldDetail && oldDetail.end) || policy.end;
+    policy.personDetails[replaceIndex] = {
+      dept:person.dept, trade:person.trade, age:person.age, idno:person.idno, end:inheritedEnd
+    };
+    localStorage.setItem(POLICY_KEY, JSON.stringify(list));
+    localStorage.setItem('cj_insurance_current', policy.id);
+    sessionStorage.setItem('cj_insurance_replace_done', JSON.stringify({ id:policy.id, name:person.name, end:inheritedEnd }));
+    if(history.length > 1) history.back();
+    else location.replace('保单详情.html');
+    return;
+  }
+  const arr = PERSONS.filter(p => selected.has(p.id)).map(p => ({
+    id:p.id, name:p.name, dept:p.dept, trade:p.trade, age:p.age, idno:p.idno, type:p.type
+  }));
+  localStorage.setItem(PICKKEY, JSON.stringify(arr));
+  goBack();
+}
+function goBack(){
+  if(history.length > 1) history.back();
+  else location.href = '新增保单.html';
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__tt); window.__tt = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+init();
+</script>
+</body>
+</html>
