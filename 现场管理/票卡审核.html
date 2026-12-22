@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>票卡审核 - 郴江电力</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:#e9ecf1; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .phone { width:390px; height:820px; background:#f5f6f8; border-radius:36px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; display:flex; flex-direction:column; }
+  .statusbar { height:44px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 22px; font-size:14px; font-weight:600; flex-shrink:0; }
+  .statusbar .right { display:flex; align-items:center; gap:6px; font-size:12px; }
+  .navbar { height:48px; background:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 12px; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .navbar .back { font-size:15px; color:#2b7cff; padding:8px 4px; cursor:pointer; }
+  .navbar .title { font-size:17px; font-weight:600; color:#222; }
+  .navbar .right { min-width:58px; text-align:right; font-size:14px; color:#2b7cff; cursor:pointer; }
+
+  .pane { flex:1; min-height:0; overflow-y:auto; padding-bottom:84px; }
+  .pane::-webkit-scrollbar,.sheet-body::-webkit-scrollbar { display:none; }
+
+  /* 搜索 / 状态 chips */
+  .search-wrap { background:#fff; padding:10px 12px 10px; border-bottom:1px solid #f0f0f0; }
+  .search-row { display:flex; gap:8px; }
+  .search { flex:1; height:36px; border:1px solid #e5e7eb; border-radius:18px; padding:0 14px; font-size:13px; background:#f7f9fc; outline:none; color:#222; font-family:inherit; }
+  .search::placeholder { color:#a7b0bd; }
+  .chips { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:2px; }
+  .chips::-webkit-scrollbar { display:none; }
+  .fchip { flex:none; font-size:12px; color:#66707c; background:#f2f4f8; border-radius:12px; padding:5px 12px; cursor:pointer; border:1px solid transparent; }
+  .fchip.on { background:#eef4ff; color:#2b7cff; border-color:#c8ddff; font-weight:600; }
+
+  /* 汇总 */
+  .sum { background:#fff; margin:10px 12px 0; border-radius:12px; padding:12px 14px; }
+  .sum-top { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .sum-item { font-size:12px; color:#98a2b3; }
+  .sum-item b { font-size:17px; margin-left:3px; font-weight:700; }
+  .sum-item b.gray { color:#222; }
+  .sum-item b.amber { color:#b45309; }
+  .sum-item b.blue { color:#2b7cff; }
+  .sum-item b.green { color:#15803d; }
+  .sum-item b.red { color:#dc2626; }
+  .sum-note { margin-top:8px; font-size:11px; color:#a7b0bd; line-height:1.6; border-top:1px dashed #f0f2f5; padding-top:7px; }
+  .sum-note b { color:#b45309; font-weight:500; }
+
+  .list-head { font-size:11px; color:#98a2b3; padding:10px 14px 6px; }
+
+  /* 卡片 */
+  .r-card { background:#fff; margin:0 12px 10px; border-radius:12px; padding:13px 14px; cursor:pointer; border:1px solid transparent; }
+  .r-card.new-card { border-color:#9cc2ff; box-shadow:0 0 0 3px rgba(43,124,255,.12); }
+  .r-card:active { background:#fbfcff; }
+  .r-top { display:flex; align-items:center; gap:6px; }
+  .badge { flex:none; font-size:10px; font-weight:600; padding:2px 8px; border-radius:9px; line-height:16px; white-space:nowrap; }
+  .b-type { background:#eef4ff; color:#1d4ed8; }
+  .b-draft { background:#fff7e6; color:#b45309; }
+  .b-appr { background:#e8f1ff; color:#1d4ed8; }
+  .b-ok { background:#dcfce7; color:#15803d; }
+  .b-rej { background:#fee2e2; color:#dc2626; }
+  .r-no { margin-left:auto; font-size:10px; color:#98a2b3; font-family:Menlo,Consolas,monospace; }
+  .r-proj { font-size:15px; font-weight:600; color:#1d2733; line-height:1.4; margin-top:8px; }
+  .r-line { font-size:12px; color:#98a2b3; margin-top:6px; line-height:1.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .r-line b { color:#66707c; font-weight:600; }
+  .r-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; font-size:11px; color:#a7b0bd; }
+  .r-flag { flex:none; font-size:10px; color:#1d4ed8; background:#eef4ff; border-radius:8px; padding:2px 7px; }
+  .r-flag.ok { color:#15803d; background:#ecfdf3; }
+  .r-flag.rej { color:#b91c1c; background:#fef2f2; }
+  .c-acts { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed #eef1f5; }
+  .c-act { height:30px; padding:0 14px; border-radius:8px; font-family:inherit; font-size:12px; font-weight:600; cursor:pointer; border:1px solid #d7e3f7; background:#fff; color:#2b7cff; }
+  .c-act.primary { background:#2b7cff; border-color:#2b7cff; color:#fff; }
+  .c-act:active { opacity:.8; }
+  .empty { margin:52px 12px; text-align:center; font-size:13px; color:#a7b0bd; line-height:1.9; }
+
+  /* 底部新增 */
+  .add-bar { position:absolute; left:0; right:0; bottom:0; padding:10px 12px 16px; background:linear-gradient(180deg,rgba(245,246,248,0),#f5f6f8 34%); }
+  .btn-main { width:100%; height:46px; border:0; border-radius:23px; background:#2b7cff; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-main:active { background:#1f68db; }
+
+  /* 弹层 */
+  .mask { position:absolute; inset:0; background:rgba(0,0,0,.45); z-index:50; display:none; align-items:flex-end; }
+  .mask.open { display:flex; }
+  #formMask { top:44px; }
+  .sheet { background:#fff; width:100%; max-height:86%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; }
+  .sheet-full { height:100%; max-height:100%; border-radius:0; }
+  .sheet-head { padding:14px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f0f0f0; flex-shrink:0; }
+  .sheet-title { font-size:16px; font-weight:600; color:#222; }
+  .sheet-close { color:#888; font-size:14px; cursor:pointer; }
+  .sheet-body { flex:1; min-height:0; overflow-y:auto; padding:0 16px 16px; }
+  .sheet-foot { flex-shrink:0; padding:12px 16px 18px; border-top:1px solid #f0f0f0; display:flex; gap:10px; }
+  .btn-primary { flex:1; height:46px; border:none; border-radius:10px; background:#2b7cff; color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-secondary { flex:1; height:46px; border:1px solid #2b7cff; border-radius:10px; background:#fff; color:#2b7cff; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-danger { flex:1; height:46px; border:1px solid #fca5a5; border-radius:10px; background:#fff; color:#dc2626; font-size:15px; font-weight:600; cursor:pointer; }
+
+  /* 表单 */
+  #formBody { background:#f5f6f8; }
+  .f-sec { margin-top:14px; }
+  .f-sec-title { display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:#1d2733; margin-bottom:8px; }
+  .f-sec-title .hint { font-size:11px; color:#98a2b3; font-weight:400; }
+  .f-sec-title i { color:#dc2626; font-style:normal; margin-left:2px; }
+  .f-card { background:#fff; border-radius:12px; overflow:hidden; }
+  .f-row { display:flex; align-items:center; min-height:50px; padding:11px 14px; border-bottom:1px solid #f4f5f7; gap:10px; }
+  .f-row:last-child { border-bottom:none; }
+  .f-row .lbl { font-size:13px; color:#66707c; flex:none; width:86px; }
+  .f-row .lbl i { color:#dc2626; font-style:normal; margin-right:2px; }
+  .f-row .inp { flex:1; min-width:0; width:100%; border:0; outline:none; font-size:14px; color:#222; background:transparent; font-family:inherit; text-align:right; }
+  .f-row .inp::placeholder { color:#b6bfcc; }
+  .f-row .inp.left { text-align:left; }
+  .f-row .inp.date-s { flex:1; width:auto; text-align:center; font-size:12.5px; }
+  .tilde { color:#98a2b3; font-size:12px; flex:none; }
+  .pick-val { flex:1; text-align:right; font-size:14px; color:#222; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pick-val.ph { color:#b6bfcc; }
+  .arrow { color:#c3cad4; font-size:16px; flex:none; margin-left:-4px; }
+  .f-area { width:100%; min-height:84px; border:1px solid #e8ecf3; border-radius:8px; padding:9px 10px; font-size:13px; color:#333; line-height:1.6; resize:vertical; outline:none; background:#fbfcfe; font-family:inherit; }
+  .f-area::placeholder { color:#b6bfcc; }
+  .f-box { padding:12px 14px; }
+  .box-title { font-size:12px; color:#66707c; margin-bottom:8px; }
+  .box-title i { color:#dc2626; font-style:normal; margin-right:2px; }
+
+  .tchips { display:flex; flex-wrap:wrap; gap:8px; }
+  .tchip { font-size:12px; padding:7px 14px; border-radius:15px; border:1px solid #e5e7eb; color:#66707c; background:#f7f9fc; cursor:pointer; }
+  .tchip.on { background:#eef4ff; color:#1d4ed8; border-color:#c8ddff; font-weight:600; }
+
+  /* 截图 */
+  .photo-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .thumb { position:relative; height:78px; border-radius:8px; overflow:hidden; background:#e8eef5; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; cursor:pointer; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb .del { position:absolute; top:3px; right:3px; width:17px; height:17px; line-height:17px; text-align:center; border-radius:50%; background:rgba(220,38,38,.9); color:#fff; font-size:10px; z-index:2; }
+  .add-photo { border:1px dashed #ccd3dc; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#2b7cff; cursor:pointer; font-size:22px; font-weight:300; background:#fbfcfd; height:78px; }
+  .photo-hint { font-size:11px; color:#a7b0bd; margin-top:8px; line-height:1.6; }
+  .photo-actions { display:flex; gap:10px; margin-top:10px; }
+  .btn-ghost { height:34px; padding:0 14px; border-radius:17px; border:1px solid #2b7cff; background:#fff; color:#2b7cff; font-size:13px; cursor:pointer; }
+
+  /* 详情 */
+  .alert { display:flex; gap:8px; padding:11px 12px; border-radius:10px; font-size:12.5px; line-height:1.6; margin:12px 0 2px; }
+  .alert.draft { background:#fff7e6; border:1px solid #fde3b0; color:#b45309; }
+  .alert.appr { background:#eef4ff; border:1px solid #cfe0ff; color:#1d4ed8; }
+  .alert.ok { background:#ecfdf3; border:1px solid #bbf7d0; color:#15803d; }
+  .alert.rej { background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; }
+  .d-sec { font-size:12px; font-weight:600; color:#98a2b3; margin:16px 0 4px; }
+  .d-row { display:flex; gap:10px; padding:10px 0; border-bottom:1px solid #f4f5f7; font-size:13px; }
+  .d-row:last-child { border-bottom:0; }
+  .d-row .k { flex:none; width:84px; color:#98a2b3; }
+  .d-row .v { flex:1; min-width:0; color:#333; line-height:1.6; word-break:break-word; }
+  .note-box { background:#f8fafc; border-radius:10px; padding:11px 12px; font-size:12px; color:#66707c; line-height:1.7; }
+  .ph-none { font-size:12px; color:#b6bfcc; padding:6px 0; }
+  .shot-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:4px 0 6px; }
+  .shot { border-radius:8px; overflow:hidden; border:1px solid #e5ebf3; background:#f8fafc; aspect-ratio:3/4; cursor:pointer; }
+  .shot img { width:100%; height:100%; object-fit:cover; display:block; }
+  .shot-full { width:100%; border-radius:10px; display:block; }
+
+  /* OA 审批单 */
+  .oa-box { background:#f8fafc; border:1px solid #e8eef6; border-radius:10px; padding:11px 12px; font-size:12px; color:#66707c; line-height:2; }
+  .oa-box b { color:#1d2733; font-weight:600; }
+  .oa-flow { margin-top:8px; padding-top:8px; border-top:1px dashed #e5ebf3; }
+  .oa-step { display:flex; align-items:flex-start; gap:8px; padding:5px 0; font-size:12px; color:#66707c; line-height:1.5; }
+  .oa-step i { flex:none; width:9px; height:9px; border-radius:50%; background:#cbd5e1; margin-top:4px; }
+  .oa-step.done i { background:#16a34a; }
+  .oa-step.done span { color:#3a6b4c; }
+  .oa-step.cur i { background:#2b7cff; box-shadow:0 0 0 3px rgba(43,124,255,.18); }
+  .oa-step.cur span { color:#1d4ed8; font-weight:600; }
+  .oa-step.rej i { background:#dc2626; box-shadow:0 0 0 3px rgba(220,38,38,.15); }
+  .oa-step.rej span { color:#b91c1c; font-weight:600; }
+  .oa-note { margin-top:8px; font-size:11px; color:#a7b0bd; line-height:1.6; }
+
+  /* 项目选择 */
+  .pick-search { padding:10px 0 2px; }
+  .pick-search .search { width:100%; flex:none; }
+  .pick-empty { padding:30px 0 24px; text-align:center; font-size:12px; color:#a7b0bd; }
+  .pick-item { display:flex; align-items:center; gap:10px; padding:14px 2px; border-bottom:1px solid #f4f5f7; cursor:pointer; }
+  .pick-item:last-child { border-bottom:0; }
+  .pk-main { flex:1; min-width:0; }
+  .pk-name { font-size:14px; color:#222; font-weight:500; }
+  .pk-sub { font-size:11px; color:#98a2b3; margin-top:3px; }
+  .ck { margin-left:auto; color:#2b7cff; font-size:14px; }
+
+  /* 删除确认 */
+  .cfm-sheet { max-height:none; }
+  .cfm-body { padding:18px 16px 8px; }
+  .cfm-desc { font-size:13px; color:#66707c; line-height:1.65; }
+
+  .toast { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(0,0,0,.78); color:#fff; font-size:13px; padding:9px 16px; border-radius:18px; opacity:0; pointer-events:none; transition:opacity .18s; z-index:90; white-space:nowrap; max-width:330px; text-align:center; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="right"><span>信号</span><span>Wi-Fi</span><span>100%</span></div>
+  </div>
+  <div class="navbar">
+    <span class="back" onclick="goBack()">‹ 现场管理</span>
+    <span class="title">票卡审核</span>
+    <span class="right"></span>
+  </div>
+
+  <div class="pane" id="listPane"></div>
+  <div class="add-bar"><button class="btn-main" onclick="openForm()">＋ 提交票卡截图</button></div>
+
+  <!-- 详情 -->
+  <div class="mask" id="detailMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">票卡详情</div>
+        <div class="sheet-close" onclick="closeMask('detailMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="detailBody"></div>
+      <div class="sheet-foot" id="detailFoot"></div>
+    </div>
+  </div>
+
+  <!-- 提交 / 编辑（全屏表单） -->
+  <div class="mask" id="formMask">
+    <div class="sheet sheet-full">
+      <div class="sheet-head">
+        <div class="sheet-title" id="formTitle">提交票卡截图</div>
+        <div class="sheet-close" onclick="closeMask('formMask')">取消</div>
+      </div>
+      <div class="sheet-body" id="formBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="saveForm(false)">保存草稿</button>
+        <button class="btn-primary" id="btnSubmitForm" onclick="saveForm(true)">提交审批</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 项目选择 -->
+  <div class="mask" id="projMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">选择关联项目</div>
+        <div class="sheet-close" onclick="closeMask('projMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="projBody"></div>
+    </div>
+  </div>
+
+  <!-- OA 审批单 -->
+  <div class="mask" id="oaMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">OA 审批</div>
+        <div class="sheet-close" onclick="closeMask('oaMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="oaBody"></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('oaMask')">返回</button>
+        <button class="btn-primary" onclick="toast('原型演示：审批动作在 OA 中完成')">打开 OA 审批单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="mask" id="cfmMask">
+    <div class="sheet cfm-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">删除票卡记录</div>
+        <div class="sheet-close" onclick="closeMask('cfmMask')">关闭</div>
+      </div>
+      <div class="cfm-body"><div class="cfm-desc" id="cfmDesc"></div></div>
+      <div class="sheet-foot">
+        <button class="btn-secondary" onclick="closeMask('cfmMask')">取消</button>
+        <button class="btn-danger" onclick="doDelete()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 截图预览 -->
+  <div class="mask" id="photoMask">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title" id="photoTitle">国网审核票截图</div>
+        <div class="sheet-close" onclick="closeMask('photoMask')">关闭</div>
+      </div>
+      <div class="sheet-body" id="photoBody"></div>
+    </div>
+  </div>
+
+  <input type="file" id="photoFile" accept="image/*" multiple style="display:none">
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ========== 基础 ==========
+const ME = "黄志远";
+const KEY = "cj_ticket_review_v1";
+const PROJECTS = [
+  { name:"园垄线10kV线路改造工程", code:"YL-2025-010" },
+  { name:"珠东线配电自动化改造", code:"ZD-2025-007" },
+  { name:"高速杆迁瓦窑坪支线工程", code:"WY-2025-003" },
+  { name:"嘉禾县农网巩固提升工程", code:"JH-2025-012" },
+  { name:"北湖区国网配电项目", code:"BH-2025-003" }
+];
+const TYPES = ["第一种工作票","第二种工作票","操作票","动火工作票","吊装作业票","其他"];
+const RISKS = ["Ⅰ级","Ⅱ级","Ⅲ级","Ⅳ级","Ⅴ级"];
+const FACE = ["已审核通过","审核中","其他"];
+const MAX_SHOTS = 9;
+const OA_FLOW = "票卡提交 → 安全员审核 → 项目经理审批 → 归档";
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function todayStr() { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function nowStamp() { const d = new Date(); return todayStr() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); }
+function escXml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function $(id) { return document.getElementById(id); }
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 1900);
+}
+function goBack() { location.href = "../site.html"; }
+function openMask(id) { $(id).classList.add("open"); }
+function closeMask(id) { $(id).classList.remove("open"); }
+
+// ========== 演示用「国网审核票」截图（内嵌 SVG） ==========
+function mockShot(o, page, total) {
+  page = page || 1; total = total || 1;
+  const layout = ((page - 1) % 3) + 1;
+  const F = 'font-family="PingFang SC,Microsoft YaHei,sans-serif"';
+  const head = '<rect width="360" height="46" fill="#1668dc"/>' +
+    '<text x="14" y="29" fill="#ffffff" font-size="13.5" font-weight="700" ' + F + '>i国网 · 安全风险管控平台</text>' +
+    '<text x="346" y="29" text-anchor="end" fill="#dbeafe" font-size="10" ' + F + '>国网湖南电力</text>';
+  let title = "", rows = [];
+  if (layout === 1) {
+    title = "作业票（票卡）审核";
+    rows = [["票号", o.no], ["票种", o.type], ["工程名称", o.proj], ["作业内容", o.task], ["作业日期", o.date], ["工作负责人", o.leader || "—"], ["风险等级", o.risk || "—"]];
+  } else if (layout === 2) {
+    title = "国网审核流转记录";
+    rows = [["提交单位", "国网郴州供电公司"], ["提交时间", o.date + " 07:50"], ["安全员审核", "王敏 · 审核通过"], ["项目经理审批", "李志强 · 审批通过"], ["审核结果", "通过"], ["归档状态", "已归档"]];
+  } else {
+    title = "附件 · 安全措施确认";
+    rows = [["安全交底", "已完成 · 全员签字"], ["作业方案", "已审批"], ["人员资质", "特种作业证有效"], ["设备检验", "检验合格 · 有效期内"], ["现场围挡", "已设置"]];
+  }
+  let rowSvg = "";
+  rows.forEach((r, i) => {
+    const y = 170 + i * 40;
+    rowSvg += '<text x="30" y="' + y + '" fill="#98a2b3" font-size="10.5" ' + F + '>' + escXml(r[0]) + '</text>' +
+      '<text x="30" y="' + (y + 16) + '" fill="#1d2733" font-size="12.5" font-weight="600" ' + F + '>' + escXml(String(r[1]).slice(0, 20)) + '</text>';
+  });
+  const body = '<rect width="360" height="640" fill="#f2f5f9"/>' + head +
+    '<rect x="14" y="60" width="332" height="524" rx="10" fill="#ffffff" stroke="#e5ebf3"/>' +
+    '<text x="30" y="92" fill="#1d2733" font-size="16" font-weight="700" ' + F + '>' + title + '</text>' +
+    '<text x="30" y="110" fill="#98a2b3" font-size="10" ' + F + '>国网湖南电力 · 作业票审核（票卡）</text>' +
+    '<line x1="30" y1="122" x2="330" y2="122" stroke="#eef1f5"/>' + rowSvg +
+    '<g transform="rotate(-14 268 490)"><circle cx="268" cy="490" r="44" fill="none" stroke="#16a34a" stroke-width="3" opacity="0.75"/>' +
+    '<text x="268" y="486" text-anchor="middle" fill="#16a34a" font-size="13" font-weight="700" ' + F + ' opacity="0.88">审核通过</text>' +
+    '<text x="268" y="504" text-anchor="middle" fill="#16a34a" font-size="8.5" ' + F + ' opacity="0.88">国网安监 · 电子章</text></g>' +
+    '<text x="180" y="566" text-anchor="middle" fill="#98a2b3" font-size="10" ' + F + '>第 ' + page + ' / ' + total + ' 页</text>' +
+    '<text x="180" y="614" text-anchor="middle" fill="#a7b0bd" font-size="9.5" ' + F + '>国网审核票截图（演示）</text>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">' + body + '</svg>');
+}
+function makeShots(o, n) {
+  const arr = [];
+  for (let i = 1; i <= n; i++) arr.push(mockShot(o, i, n));
+  return arr;
+}
+
+// ========== 演示台账 ==========
+function buildSeed() {
+  const raw = [
+    { id:"PK-202612-0006", project:"园垄线10kV线路改造工程", date:"2026-12-22", task:"10kV园垄线#12杆立杆、导线架设", location:"苏仙区园垄线K2+300", leader:"李志强", risk:"Ⅲ级", type:"第一种工作票", ticketNo:"GNW-HN-2026122200147", faceStatus:"已审核通过", validFrom:"2026-12-22", validTo:"2026-12-22", n:2, remark:"票面作业内容与现场一致，已核对安全措施。", status:"approving", node:"安全员 王敏", rejectReason:"", creator:"黄志远", createdAt:"2026-12-22 08:40", submittedAt:"2026-12-22 08:42" },
+    { id:"PK-202612-0005", project:"高速杆迁瓦窑坪支线工程", date:"2026-12-21", task:"K1+200 电缆沟开挖及电缆敷设", location:"北湖区瓦窑坪村K1+200", leader:"陈立军", risk:"Ⅱ级", type:"第二种工作票", ticketNo:"GNW-HN-2026122100098", faceStatus:"已审核通过", validFrom:"2026-12-21", validTo:"2026-12-21", n:1, remark:"工作票已由国网审核通过，现场已围挡。", status:"passed", node:"已完成", rejectReason:"", creator:"黄志远", createdAt:"2026-12-21 08:15", submittedAt:"2026-12-21 08:16" },
+    { id:"PK-202612-0004", project:"珠东线配电自动化改造", date:"2026-12-20", task:"环网箱基础浇筑、设备吊装", location:"苏仙区珠东线环网箱基础", leader:"周国华", risk:"Ⅲ级", type:"吊装作业票", ticketNo:"GNW-HN-2026122000032", faceStatus:"已审核通过", validFrom:"2026-12-20", validTo:"2026-12-20", n:3, remark:"吊装作业票附吊车检验合格证截图。", status:"passed", node:"已完成", rejectReason:"", creator:"黄志远", createdAt:"2026-12-20 09:02", submittedAt:"2026-12-20 09:05" },
+    { id:"PK-202612-0003", project:"嘉禾县农网巩固提升工程", date:"2026-12-19", task:"10kV珠泉线#08杆塔基础开挖", location:"嘉禾县珠泉线#08杆", leader:"陈立军", risk:"Ⅱ级", type:"第一种工作票", ticketNo:"GNW-HN-2026121900116", faceStatus:"已审核通过", validFrom:"2026-12-19", validTo:"2026-12-19", n:1, remark:"票面工作负责人为陈立军，现场一致。", status:"rejected", node:"安全员 王敏", rejectReason:"截图票面模糊，票号与所填不一致，且缺少国网审核通过页，请重新上传清晰截图。", creator:"黄志远", createdAt:"2026-12-19 09:05", submittedAt:"2026-12-19 09:06" },
+    { id:"PK-202612-0002", project:"园垄线10kV线路改造工程", date:"2026-12-18", task:"10kV园垄线#10-#11杆导线架设", location:"苏仙区园垄线K2+050", leader:"李志强", risk:"Ⅲ级", type:"操作票", ticketNo:"GNW-HN-2026121800055", faceStatus:"已审核通过", validFrom:"2026-12-18", validTo:"2026-12-18", n:2, remark:"倒闸操作票，已与调度核对。", status:"draft", node:"", rejectReason:"", creator:"黄志远", createdAt:"2026-12-18 16:30", submittedAt:"" },
+    { id:"PK-202612-0001", project:"北湖区国网配电项目", date:"2026-12-17", task:"台区变压器安装、低压出线接入", location:"北湖区骆仙街道台区", leader:"何建明", risk:"Ⅲ级", type:"动火工作票", ticketNo:"GNW-HN-2026121700021", faceStatus:"已审核通过", validFrom:"2026-12-17", validTo:"2026-12-17", n:1, remark:"动火作业票已审核，现场配灭火器 2 具。", status:"passed", node:"已完成", rejectReason:"", creator:"黄志远", createdAt:"2026-12-17 08:20", submittedAt:"2026-12-17 08:22" }
+  ];
+  return raw.map(r => {
+    const rec = {
+      id:r.id, project:r.project, date:r.date, task:r.task, location:r.location, leader:r.leader, risk:r.risk,
+      type:r.type, ticketNo:r.ticketNo, faceStatus:r.faceStatus, validFrom:r.validFrom, validTo:r.validTo,
+      shots: makeShots({ no:r.ticketNo, type:r.type, proj:r.project, task:r.task, date:r.date, leader:r.leader, risk:r.risk }, r.n),
+      remark:r.remark, status:r.status, node:r.node, rejectReason:r.rejectReason,
+      oaNo: r.status === "draft" ? "" : "OA-PK-" + r.id.replace(/^PK-/, ""),
+      creator:r.creator, createdAt:r.createdAt, submittedAt:r.submittedAt
+    };
+    return rec;
+  });
+}
+
+// ========== 状态 ==========
+let TICKETS = [];
+let kw = "", statusFlt = "", detailId = null, editId = null, delId = null, flashId = null;
+let form = null;
+
+function saveTickets() { try { localStorage.setItem(KEY, JSON.stringify(TICKETS)); } catch(e) {} }
+function init() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) TICKETS = JSON.parse(raw);
+  } catch(e) { TICKETS = null; }
+  if (!Array.isArray(TICKETS) || !TICKETS.length) { TICKETS = buildSeed(); saveTickets(); }
+  renderList();
+}
+
+function stMeta(s) {
+  if (s === "draft") return { label:"待提交", cls:"b-draft" };
+  if (s === "approving") return { label:"审批中", cls:"b-appr" };
+  if (s === "passed") return { label:"已通过", cls:"b-ok" };
+  return { label:"已驳回", cls:"b-rej" };
+}
+
+// ========== 列表 ==========
+function filtered() {
+  return TICKETS.filter(t => {
+    if (statusFlt && t.status !== statusFlt) return false;
+    if (kw) {
+      const hay = [t.id, t.project, t.task, t.ticketNo, t.type, t.creator, t.remark || ""].join(" ");
+      if (hay.indexOf(kw) === -1) return false;
+    }
+    return true;
+  }).sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+}
+
+function chip(v, t) {
+  return '<span class="fchip' + (statusFlt === v ? " on" : "") + '" onclick="setStatus(\'' + v + '\')">' + t + '</span>';
+}
+function onKw(v) {
+  kw = v.trim(); renderList();
+  const inp = $("kw");
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+function setStatus(v) { statusFlt = v; renderList(); }
+
+function renderList() {
+  const all = TICKETS;
+  const list = filtered();
+  const cnt = { draft:0, approving:0, passed:0, rejected:0 };
+  all.forEach(t => { if (cnt[t.status] != null) cnt[t.status]++; });
+
+  let h = '<div class="search-wrap">' +
+    '<div class="search-row"><input class="search" id="kw" placeholder="搜索单号 / 项目 / 票号 / 作业内容" value="' + esc(kw) + '" oninput="onKw(this.value)"></div>' +
+    '<div class="chips">' + chip("", "全部") + chip("draft", "待提交") + chip("approving", "审批中") + chip("passed", "已通过") + chip("rejected", "已驳回") + '</div>' +
+  '</div>';
+
+  h += '<div class="sum"><div class="sum-top">' +
+    '<span class="sum-item">共<b class="gray">' + all.length + '</b>条</span>' +
+    '<span class="sum-item">待提交<b class="amber">' + cnt.draft + '</b></span>' +
+    '<span class="sum-item">审批中<b class="blue">' + cnt.approving + '</b></span>' +
+    '<span class="sum-item">已通过<b class="green">' + cnt.passed + '</b></span>' +
+    '<span class="sum-item">已驳回<b class="red">' + cnt.rejected + '</b></span>' +
+  '</div></div>';
+
+  h += '<div class="list-head">票卡审核台账 · 共 ' + list.length + ' 条</div>';
+
+  if (!list.length) {
+    h += '<div class="empty">没有符合条件的票卡记录<br>换个筛选条件，或点击底部按钮提交票卡截图</div>';
+  } else {
+    list.forEach(t => {
+      const m = stMeta(t.status);
+      const shots = (t.shots || []).length;
+      let flag = "";
+      if (t.status === "approving") flag = '<span class="r-flag">审批人：' + esc(t.node || "安全员 王敏") + '</span>';
+      else if (t.status === "passed") flag = '<span class="r-flag ok">已归档</span>';
+      else if (t.status === "rejected") flag = '<span class="r-flag rej">审批人：' + esc(t.node || "安全员 王敏") + '</span>';
+      let acts = "";
+      if (t.status === "draft") {
+        acts = '<div class="c-acts"><button class="c-act" onclick="event.stopPropagation();openForm(\'' + t.id + '\')">编辑</button>' +
+               '<button class="c-act primary" onclick="event.stopPropagation();submitDraft(\'' + t.id + '\')">提交审批</button></div>';
+      } else if (t.status === "rejected") {
+        acts = '<div class="c-acts"><button class="c-act primary" onclick="event.stopPropagation();openForm(\'' + t.id + '\')">修改重提</button></div>';
+      }
+      const timeLabel = t.status === "draft" ? "创建" : "提交";
+      const timeVal = t.status === "draft" ? t.createdAt : (t.submittedAt || t.createdAt);
+      h += '<div class="r-card' + (flashId === t.id ? " new-card" : "") + '" data-id="' + t.id + '" onclick="openDetail(\'' + t.id + '\')">' +
+        '<div class="r-top"><span class="badge b-type">' + esc(t.type || "未选类型") + '</span>' +
+          '<span class="badge ' + m.cls + '">' + m.label + '</span>' +
+          '<span class="r-no">' + esc(t.id) + '</span></div>' +
+        '<div class="r-proj">' + esc(t.project || "未选择项目") + '</div>' +
+        '<div class="r-line">作业 <b>' + esc(t.date || "—") + '</b> · ' + esc(t.task || "未填写作业内容") + '</div>' +
+        '<div class="r-line">国网票号 <b>' + esc(t.ticketNo || "—") + '</b> · 截图 ' + shots + ' 张</div>' +
+        '<div class="r-foot"><span>' + esc(t.creator || ME) + ' ' + timeLabel + ' · ' + esc(timeVal || "—") + '</span>' + flag + '</div>' +
+        acts +
+      '</div>';
+    });
+  }
+
+  $("listPane").innerHTML = h;
+  if (flashId) {
+    const card = document.querySelector('.r-card[data-id="' + flashId + '"]');
+    if (card) {
+      card.scrollIntoView({ block:"center" });
+      setTimeout(() => card.classList.remove("new-card"), 2600);
+    }
+    flashId = null;
+  }
+}
+
+// ========== 详情 ==========
+function dRow(k, vHtml) { return '<div class="d-row"><div class="k">' + k + '</div><div class="v">' + vHtml + '</div></div>'; }
+function vOr(x) { return x ? esc(x) : '<span style="color:#b6bfcc;">—</span>'; }
+
+function alertHtml(t) {
+  if (t.status === "draft") return '<div class="alert draft"><span>待提交：完善票卡信息并提交后，进入 OA 审批。</span></div>';
+  if (t.status === "approving") return '<div class="alert appr"><span>OA 审批中，当前节点：' + esc(t.node || "安全员 王敏") + '。审批结果将自动回传。</span></div>';
+  if (t.status === "rejected") return '<div class="alert rej"><span>审批被驳回：' + esc(t.rejectReason || "请修改后重新提交") + '</span></div>';
+  return '<div class="alert ok"><span>审批通过，已归档。</span></div>';
+}
+
+function oaSteps(t) {
+  if (t.status === "passed") {
+    return [
+      { t:"提交申请", d:(t.creator || ME) + " · " + (t.submittedAt || t.createdAt || ""), st:"done" },
+      { t:"安全员审核", d:"王敏 · 已通过", st:"done" },
+      { t:"项目经理审批", d:"李志强 · 已通过", st:"done" },
+      { t:"归档", d:"系统自动归档", st:"done" }
+    ];
+  }
+  if (t.status === "rejected") {
+    return [
+      { t:"提交申请", d:(t.creator || ME) + " · " + (t.submittedAt || t.createdAt || ""), st:"done" },
+      { t:"安全员审核", d:"王敏 · 已驳回", st:"rej" },
+      { t:"项目经理审批", d:"未开始", st:"" },
+      { t:"归档", d:"未开始", st:"" }
+    ];
+  }
+  const atProject = (t.node || "").indexOf("项目经理") > -1;
+  return [
+    { t:"提交申请", d:(t.creator || ME) + " · " + (t.submittedAt || t.createdAt || ""), st:"done" },
+    { t:"安全员审核", d: atProject ? "王敏 · 已通过" : ((t.node || "安全员 王敏") + " · 待处理"), st: atProject ? "done" : "cur" },
+    { t:"项目经理审批", d: atProject ? ((t.node || "项目经理 李志强") + " · 待处理") : "李志强 · 待处理", st: atProject ? "cur" : "" },
+    { t:"归档", d:"待处理", st:"" }
+  ];
+}
+function stepHtml(s) { return '<div class="oa-step ' + s.st + '"><i></i><span>' + s.t + ' · ' + s.d + '</span></div>'; }
+function oaNoOf(t) { return t.oaNo || ("OA-PK-" + t.id.replace(/^PK-/, "")); }
+
+function openDetail(id) {
+  const t = TICKETS.find(x => x.id === id);
+  if (!t) return;
+  detailId = id;
+  renderDetail(t);
+  openMask("detailMask");
+}
+
+function renderDetail(t) {
+  const shots = t.shots || [];
+  let h = alertHtml(t);
+
+  h += '<div class="d-sec">作业信息</div>' +
+    dRow("关联项目", esc(t.project || "—")) +
+    dRow("作业日期", esc(t.date || "—")) +
+    dRow("作业内容", esc(t.task || "—")) +
+    dRow("作业地点", vOr(t.location)) +
+    dRow("工作负责人", vOr(t.leader)) +
+    dRow("风险等级", vOr(t.risk));
+
+  h += '<div class="d-sec">票卡信息</div>' +
+    dRow("票卡类型", esc(t.type || "—")) +
+    dRow("国网票号", esc(t.ticketNo || "—")) +
+    dRow("票面审核状态", esc(t.faceStatus || "已审核通过")) +
+    dRow("票据有效期", (t.validFrom || t.validTo) ? esc((t.validFrom || "—") + " 至 " + (t.validTo || "—")) : vOr("")) +
+    dRow("单号", esc(t.id)) +
+    dRow("提交人", esc(t.creator || ME)) +
+    dRow("创建时间", esc(t.createdAt || "—")) +
+    (t.submittedAt ? dRow("提交时间", esc(t.submittedAt)) : "");
+
+  h += '<div class="d-sec">国网审核票截图（' + shots.length + ' 张）</div>';
+  if (shots.length) {
+    h += '<div class="shot-grid">' + shots.map((s, i) => '<div class="shot" onclick="viewShot(\'detail\',' + i + ')"><img src="' + s + '" alt="国网审核票截图"></div>').join("") + '</div>';
+  } else {
+    h += '<div class="ph-none">未上传截图</div>';
+  }
+
+  h += '<div class="d-sec">文字说明</div>';
+  h += t.remark ? '<div class="note-box">' + esc(t.remark) + '</div>' : '<div class="ph-none">未填写说明</div>';
+
+  h += '<div class="d-sec">审批流程（OA 独立流程）</div>';
+  if (t.status === "draft") {
+    h += '<div class="note-box">尚未提交，提交后生成 OA 审批单；审批在 OA 中独立完成，本程序不设通过 / 驳回。</div>';
+  } else {
+    h += '<div class="oa-box">' +
+      '<div>OA 审批单号：<b>' + esc(oaNoOf(t)) + '</b></div>' +
+      '<div>审批流程：<b>' + OA_FLOW + '</b></div>' +
+      '<div>' + (t.status === "approving" ? "当前节点" : "审批结果") + '：<b>' + esc(t.status === "approving" ? (t.node || "安全员 王敏") : (t.status === "passed" ? "通过 · 已归档" : "已驳回")) + '</b></div>' +
+      '<div class="oa-flow">' + oaSteps(t).map(stepHtml).join("") + '</div>' +
+    '</div>' +
+    '<div class="oa-note">审批动作在 OA 中完成，小程序只展示审批状态与节点；结果回传后自动更新。</div>';
+  }
+  $("detailBody").innerHTML = h;
+
+  let foot = "";
+  if (t.status === "draft") {
+    foot = '<button class="btn-danger" onclick="askDelete(\'' + t.id + '\')">删除</button>' +
+           '<button class="btn-secondary" onclick="openForm(\'' + t.id + '\')">编辑</button>' +
+           '<button class="btn-primary" onclick="submitDraft(\'' + t.id + '\')">提交审批</button>';
+  } else if (t.status === "approving") {
+    foot = '<button class="btn-secondary" onclick="urge(\'' + t.id + '\')">催办</button>' +
+           '<button class="btn-primary" onclick="openOa(\'' + t.id + '\')">查看 OA 审批单</button>';
+  } else if (t.status === "rejected") {
+    foot = '<button class="btn-secondary" onclick="openOa(\'' + t.id + '\')">查看 OA 审批单</button>' +
+           '<button class="btn-primary" onclick="openForm(\'' + t.id + '\')">修改重提</button>';
+  } else {
+    foot = '<button class="btn-primary" onclick="openOa(\'' + t.id + '\')">查看 OA 审批单</button>';
+  }
+  $("detailFoot").innerHTML = foot;
+}
+
+function openOa(id) {
+  const t = TICKETS.find(x => x.id === id);
+  if (!t || t.status === "draft") return;
+  const cur = t.status === "approving" ? (t.node || "安全员 王敏") : (t.status === "passed" ? "已完成" : "已驳回");
+  $("oaBody").innerHTML =
+    '<div class="oa-box">' +
+      '<div>OA 审批单号：<b>' + esc(oaNoOf(t)) + '</b></div>' +
+      '<div>审批流程：<b>' + OA_FLOW + '</b></div>' +
+      '<div>当前节点：<b>' + esc(cur) + '</b></div>' +
+      '<div class="oa-flow">' + oaSteps(t).map(stepHtml).join("") + '</div>' +
+    '</div>' +
+    '<div class="oa-note">审批动作在 OA 中完成。小程序只展示审批状态和节点，结果回传后自动更新票卡记录。</div>';
+  openMask("oaMask");
+}
+function urge(id) {
+  const t = TICKETS.find(x => x.id === id);
+  toast("已发送催办提醒给 " + ((t && t.node) || "安全员 王敏"));
+}
+
+// ========== 截图预览 ==========
+function viewShot(source, idx) {
+  let arr = [];
+  if (source === "detail") {
+    const t = TICKETS.find(x => x.id === detailId);
+    arr = t ? (t.shots || []) : [];
+  } else {
+    arr = form ? (form.shots || []) : [];
+  }
+  if (!arr[idx]) return;
+  $("photoTitle").textContent = "国网审核票截图 " + (idx + 1) + " / " + arr.length;
+  $("photoBody").innerHTML = '<img class="shot-full" src="' + arr[idx] + '" alt="国网审核票截图">';
+  openMask("photoMask");
+}
+
+// ========== 提交 / 编辑 ==========
+function blankForm() {
+  return { project:"", date:todayStr(), task:"", location:"", leader:"", risk:"", type:"", ticketNo:"", faceStatus:"已审核通过", validFrom:"", validTo:"", shots:[], remark:"" };
+}
+function openForm(id) {
+  editId = id || null;
+  const t = id ? TICKETS.find(x => x.id === id) : null;
+  if (t) {
+    form = {
+      project:t.project || "", date:t.date || todayStr(), task:t.task || "", location:t.location || "", leader:t.leader || "", risk:t.risk || "",
+      type:t.type || "", ticketNo:t.ticketNo || "", faceStatus:t.faceStatus || "已审核通过",
+      validFrom:t.validFrom || "", validTo:t.validTo || "", shots:(t.shots || []).slice(), remark:t.remark || ""
+    };
+    $("formTitle").textContent = t.status === "rejected" ? "修改重提" : "编辑票卡信息";
+    $("btnSubmitForm").textContent = t.status === "rejected" ? "重新提交" : "提交审批";
+  } else {
+    form = blankForm();
+    $("formTitle").textContent = "提交票卡截图";
+    $("btnSubmitForm").textContent = "提交审批";
+  }
+  renderForm();
+  openMask("formMask");
+  $("formBody").scrollTop = 0;
+}
+
+function formPhotoGridHtml() {
+  let h = form.shots.map((s, i) =>
+    '<div class="thumb" onclick="viewShot(\'form\',' + i + ')"><img src="' + s + '" alt="截图">' +
+    '<span class="del" onclick="event.stopPropagation();delFormShot(' + i + ')">×</span></div>').join("");
+  if (form.shots.length < MAX_SHOTS) h += '<div class="add-photo" onclick="pickPhoto()">＋</div>';
+  return h;
+}
+function refreshFormGrid() {
+  const g = $("photoGrid"); if (g) g.innerHTML = formPhotoGridHtml();
+  const c = $("shotCount"); if (c) c.textContent = form.shots.length + " / " + MAX_SHOTS + " 张";
+}
+function delFormShot(i) { form.shots.splice(i, 1); refreshFormGrid(); }
+function setFormType(tp) { form.type = tp; renderForm(); }
+function setFace(f) { form.faceStatus = f; renderForm(); }
+function toggleRisk(r) { form.risk = form.risk === r ? "" : r; renderForm(); }
+
+function renderForm() {
+  let h = "";
+
+  h += '<div class="f-sec"><div class="f-sec-title"><span>作业信息</span><span class="hint">暂不与日计划联动</span></div><div class="f-card">' +
+    '<div class="f-row" onclick="openProjPick()"><span class="lbl"><i>*</i>关联项目</span>' +
+      '<span class="pick-val' + (form.project ? "" : " ph") + '">' + (form.project ? esc(form.project) : "请选择项目") + '</span><span class="arrow">›</span></div>' +
+    '<div class="f-row"><span class="lbl"><i>*</i>作业日期</span><input class="inp" type="date" id="fDate" value="' + esc(form.date) + '" max="' + todayStr() + '" onchange="form.date=this.value"></div>' +
+    '<div class="f-row"><span class="lbl">作业内容</span><input class="inp left" id="fTask" value="' + esc(form.task) + '" placeholder="选填，如：10kV园垄线#12杆立杆" oninput="form.task=this.value"></div>' +
+    '<div class="f-row"><span class="lbl">作业地点</span><input class="inp left" id="fLoc" value="' + esc(form.location) + '" placeholder="选填" oninput="form.location=this.value"></div>' +
+    '<div class="f-row"><span class="lbl">工作负责人</span><input class="inp left" id="fLeader" value="' + esc(form.leader) + '" placeholder="选填" oninput="form.leader=this.value"></div>' +
+    '<div class="f-box"><div class="box-title">风险等级（选填）</div><div class="tchips">' +
+      RISKS.map(r => '<span class="tchip' + (form.risk === r ? " on" : "") + '" onclick="toggleRisk(\'' + r + '\')">' + r + '</span>').join("") +
+    '</div></div>' +
+  '</div></div>';
+
+  h += '<div class="f-sec"><div class="f-sec-title"><span>票卡信息<i>*</i></span></div><div class="f-card">' +
+    '<div class="f-box"><div class="box-title"><i>*</i>票卡类型</div><div class="tchips">' +
+      TYPES.map(tp => '<span class="tchip' + (form.type === tp ? " on" : "") + '" onclick="setFormType(\'' + tp + '\')">' + tp + '</span>').join("") +
+    '</div></div>' +
+    '<div class="f-row"><span class="lbl">国网票号</span><input class="inp" id="fTNo" value="' + esc(form.ticketNo) + '" placeholder="选填，国网票面编号" oninput="form.ticketNo=this.value"></div>' +
+    '<div class="f-box"><div class="box-title"><i>*</i>票面审核状态</div><div class="tchips">' +
+      FACE.map(f => '<span class="tchip' + (form.faceStatus === f ? " on" : "") + '" onclick="setFace(\'' + f + '\')">' + f + '</span>').join("") +
+    '</div></div>' +
+    '<div class="f-row"><span class="lbl">票据有效期</span>' +
+      '<input class="inp date-s" type="date" value="' + esc(form.validFrom) + '" onchange="form.validFrom=this.value">' +
+      '<span class="tilde">至</span>' +
+      '<input class="inp date-s" type="date" value="' + esc(form.validTo) + '" onchange="form.validTo=this.value">' +
+    '</div>' +
+  '</div></div>';
+
+  h += '<div class="f-sec"><div class="f-sec-title"><span>国网审核票截图<i>*</i></span><span class="hint" id="shotCount">' + form.shots.length + ' / ' + MAX_SHOTS + ' 张</span></div>' +
+    '<div class="f-card"><div class="f-box">' +
+      '<div class="photo-grid" id="photoGrid">' + formPhotoGridHtml() + '</div>' +
+      '<div class="photo-actions"><button class="btn-ghost" onclick="pickPhoto()">＋ 拍照 / 上传</button><button class="btn-ghost" onclick="addDemoShot()">＋ 示例截图</button></div>' +
+      '<div class="photo-hint">必填，至少 1 张，最多 ' + MAX_SHOTS + ' 张；可一次多选，单张 ≤ 5MB，上传后自动压缩。</div>' +
+    '</div></div></div>';
+
+  h += '<div class="f-sec"><div class="f-sec-title"><span>文字说明（选填）</span></div><div class="f-card"><div class="f-box">' +
+    '<textarea class="f-area" id="fRemark" maxlength="500" placeholder="如：票面作业内容与现场一致；未办票 / 免票原因；票面异常情况说明等">' + esc(form.remark) + '</textarea>' +
+    '<div class="photo-hint" style="text-align:right;" id="remarkCount">' + (form.remark || "").length + '/500</div>' +
+  '</div></div></div>';
+
+  h += '<div style="height:8px;"></div>';
+  $("formBody").innerHTML = h;
+  const ta = $("fRemark");
+  if (ta) ta.oninput = function () { form.remark = this.value; const c = $("remarkCount"); if (c) c.textContent = this.value.length + "/500"; };
+}
+
+// 项目选择（支持按名称 / 编码搜索）
+let projKw = "";
+function openProjPick() {
+  projKw = "";
+  $("projBody").innerHTML =
+    '<div class="pick-search"><input class="search" id="projKw" placeholder="搜索项目名称 / 编码" value="" oninput="onProjKw(this.value)"></div>' +
+    '<div id="projList"></div>';
+  renderProjList();
+  openMask("projMask");
+  setTimeout(() => { const inp = $("projKw"); if (inp) inp.focus(); }, 60);
+}
+function onProjKw(v) {
+  projKw = v.trim(); renderProjList();
+  const inp = $("projKw");
+  if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+function renderProjList() {
+  const list = PROJECTS.filter(p => !projKw || (p.name + " " + p.code).indexOf(projKw) > -1);
+  $("projList").innerHTML = list.length
+    ? list.map(p =>
+        '<div class="pick-item" onclick="pickProj(\'' + p.name + '\')">' +
+          '<div class="pk-main"><div class="pk-name">' + esc(p.name) + '</div><div class="pk-sub">' + esc(p.code) + '</div></div>' +
+          '<span class="ck">' + (form.project === p.name ? "✓" : "") + '</span></div>'
+      ).join("")
+    : '<div class="pick-empty">未找到匹配项目，请换个关键词</div>';
+}
+function pickProj(name) {
+  form.project = name;
+  closeMask("projMask");
+  renderForm();
+}
+
+// 截图上传
+function pickPhoto() {
+  if (form.shots.length >= MAX_SHOTS) { toast("最多上传 " + MAX_SHOTS + " 张截图"); return; }
+  $("photoFile").click();
+}
+$("photoFile").addEventListener("change", function () {
+  const files = Array.prototype.slice.call(this.files || []);
+  this.value = "";
+  if (!files.length) return;
+  const room = MAX_SHOTS - form.shots.length;
+  if (files.length > room) toast("最多 " + MAX_SHOTS + " 张，已选取前 " + room + " 张");
+  files.slice(0, room).forEach(f => {
+    if (f.size > 5 * 1024 * 1024) { toast("单张截图不能超过 5MB"); return; }
+    compress(f, dataUrl => {
+      if (!dataUrl) { toast("截图读取失败"); return; }
+      if (form.shots.length >= MAX_SHOTS) return;
+      form.shots.push(dataUrl);
+      refreshFormGrid();
+    });
+  });
+});
+function compress(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 1200;
+      let w = img.width, hh = img.height;
+      if (w > max || hh > max) { const r = Math.min(max / w, max / hh); w = Math.round(w * r); hh = Math.round(hh * r); }
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = hh;
+      cv.getContext("2d").drawImage(img, 0, 0, w, hh);
+      cb(cv.toDataURL("image/jpeg", 0.68));
+    };
+    img.onerror = () => cb(null);
+    img.src = reader.result;
+  };
+  reader.onerror = () => cb(null);
+  reader.readAsDataURL(file);
+}
+function addDemoShot() {
+  if (!form) return;
+  if (form.shots.length >= MAX_SHOTS) { toast("最多上传 " + MAX_SHOTS + " 张截图"); return; }
+  const page = form.shots.length + 1;
+  const shot = mockShot({
+    no: form.ticketNo || "GNW-HN-2026122200147",
+    type: form.type || "第一种工作票",
+    proj: form.project || "园垄线10kV线路改造工程",
+    task: form.task || "10kV园垄线#12杆立杆、导线架设",
+    date: form.date || todayStr(),
+    leader: form.leader || "李志强",
+    risk: form.risk || "Ⅲ级"
+  }, page, page);
+  form.shots.push(shot);
+  refreshFormGrid();
+  toast("已添加示例截图");
+}
+
+// 保存 / 提交
+function syncFormFromDom() {
+  if (!form) return;
+  if ($("fDate")) form.date = $("fDate").value;
+  if ($("fTask")) form.task = $("fTask").value.trim();
+  if ($("fLoc")) form.location = $("fLoc").value.trim();
+  if ($("fLeader")) form.leader = $("fLeader").value.trim();
+  if ($("fTNo")) form.ticketNo = $("fTNo").value.trim();
+  if ($("fRemark")) form.remark = $("fRemark").value.trim();
+}
+function saveForm(submit) {
+  syncFormFromDom();
+  if (!form.project) { toast("请选择关联项目"); return; }
+  if (submit) {
+    if (!form.date) { toast("请选择作业日期"); return; }
+    if (!form.type) { toast("请选择票卡类型"); return; }
+    if (!form.faceStatus) { toast("请选择票面审核状态"); return; }
+    if (!form.shots.length) { toast("请上传国网审核票截图（至少 1 张）"); return; }
+  }
+  const now = nowStamp();
+
+  if (editId) {
+    const t = TICKETS.find(x => x.id === editId);
+    if (!t) return;
+    Object.assign(t, {
+      project:form.project, date:form.date, task:form.task, location:form.location, leader:form.leader, risk:form.risk,
+      type:form.type, ticketNo:form.ticketNo, faceStatus:form.faceStatus, validFrom:form.validFrom, validTo:form.validTo,
+      shots:form.shots.slice(), remark:form.remark
+    });
+    if (submit) {
+      t.status = "approving";
+      t.node = "安全员 王敏";
+      t.submittedAt = now;
+      t.oaNo = oaNoOf(t);
+      t.rejectReason = "";
+    } else if (t.status !== "draft") {
+      t.status = "draft";
+      t.node = "";
+      t.oaNo = "";
+    }
+    flashId = t.id;
+    saveTickets();
+    closeMask("detailMask");
+    closeMask("formMask");
+    renderList();
+    toast(submit ? "已提交，进入 OA 审批" : "已保存草稿");
+    return;
+  }
+
+  const id = nextId();
+  const rec = {
+    id: id, project:form.project, date:form.date, task:form.task, location:form.location, leader:form.leader, risk:form.risk,
+    type:form.type, ticketNo:form.ticketNo, faceStatus:form.faceStatus, validFrom:form.validFrom, validTo:form.validTo,
+    shots:form.shots.slice(), remark:form.remark,
+    status: submit ? "approving" : "draft",
+    node: submit ? "安全员 王敏" : "",
+    oaNo: submit ? ("OA-PK-" + id.replace(/^PK-/, "")) : "",
+    rejectReason: "",
+    creator: ME, createdAt: now, submittedAt: submit ? now : ""
+  };
+  TICKETS.unshift(rec);
+  flashId = rec.id;
+  statusFlt = ""; kw = "";
+  saveTickets();
+  closeMask("formMask");
+  renderList();
+  toast(submit ? "已提交，进入 OA 审批" : "已保存草稿");
+}
+
+function submitDraft(id) {
+  const t = TICKETS.find(x => x.id === id);
+  if (!t) return;
+  if (t.status !== "draft" && t.status !== "rejected") return;
+  if (!t.project || !t.date || !t.type || !t.faceStatus || !(t.shots || []).length) {
+    toast("请先点“编辑”完善票卡信息");
+    return;
+  }
+  t.status = "approving";
+  t.node = "安全员 王敏";
+  t.submittedAt = nowStamp();
+  t.oaNo = oaNoOf(t);
+  t.rejectReason = "";
+  flashId = t.id;
+  saveTickets();
+  closeMask("detailMask");
+  renderList();
+  toast("已提交，进入 OA 审批");
+}
+
+function nextId() {
+  const ym = todayStr().slice(0, 7).replace("-", "");
+  let max = 0;
+  const re = new RegExp("^PK-" + ym + "-(\\d+)$");
+  TICKETS.forEach(t => { const m = re.exec(t.id); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return "PK-" + ym + "-" + String(max + 1).padStart(4, "0");
+}
+
+// ========== 删除 ==========
+function askDelete(id) {
+  const t = TICKETS.find(x => x.id === id);
+  if (!t) return;
+  if (t.status !== "draft" && t.status !== "rejected") { toast("当前状态不可删除"); return; }
+  delId = id;
+  $("cfmDesc").innerHTML = "删除后「" + esc(t.project || t.id) + "」的票卡记录与 " + (t.shots || []).length + " 张截图不可恢复，确认删除？";
+  closeMask("detailMask");
+  openMask("cfmMask");
+}
+function doDelete() {
+  const t = TICKETS.find(x => x.id === delId);
+  if (t) {
+    TICKETS = TICKETS.filter(x => x.id !== delId);
+    saveTickets();
+  }
+  closeMask("cfmMask");
+  renderList();
+  toast("票卡记录已删除");
+}
+
+init();
+</script>
+</body>
+</html>
